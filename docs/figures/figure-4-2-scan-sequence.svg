@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="1807" viewBox="0 0 1010 1807" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<title>Figure 4.2: Scan sequence diagram</title>
+<defs>
+<marker id="filled" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1E293B"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1E293B" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1010" height="1807" fill="#FFFFFF"/>
+<rect x="20" y="112" width="980" height="234" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="112" width="36" height="234" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 229.0) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">1 · Start</text>
+<rect x="20" y="358" width="980" height="237" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="358" width="36" height="237" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 476.5) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">2 · Verify</text>
+<rect x="20" y="607" width="980" height="346" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="607" width="36" height="346" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 780.0) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">3 · Collect</text>
+<rect x="20" y="965" width="980" height="146" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="965" width="36" height="146" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 1038.0) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">4 · Evaluate</text>
+<rect x="20" y="1123" width="980" height="196" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="1123" width="36" height="196" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 1221.0) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">5 · Score and store</text>
+<rect x="20" y="1331" width="980" height="408" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="20" y="1331" width="36" height="408" fill="#1E3A8A"/>
+<text x="0" y="0" text-anchor="middle" transform="translate(43.0 1535.0) rotate(-90)" style="font-size:14px;font-weight:700;fill:#FFFFFF;letter-spacing:0.4px">6 · Present</text>
+<line x1="125" y1="78" x2="125" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="260" y1="78" x2="260" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="395" y1="78" x2="395" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="530" y1="78" x2="530" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="665" y1="78" x2="665" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="800" y1="78" x2="800" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="935" y1="78" x2="935" y2="1757" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="254" y="148" width="12" height="144" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="794" y="631" width="12" height="314" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="659" y="989" width="12" height="114" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="524" y="274" width="12" height="1037" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="254" y="1475" width="12" height="136" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<rect x="65" y="20" width="120" height="58" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+<text x="125" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">Dashboard</text>
+<text x="125" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">React (browser)</text>
+<rect x="200" y="20" width="120" height="58" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="260" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">REST API</text>
+<text x="260" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">FastAPI</text>
+<rect x="335" y="20" width="120" height="58" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="395" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">SQLite</text>
+<text x="395" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">database</text>
+<rect x="470" y="20" width="120" height="58" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="530" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">Scan</text>
+<text x="530" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">orchestrator</text>
+<rect x="605" y="20" width="120" height="58" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="665" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">Rule engine</text>
+<text x="665" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">checks</text>
+<rect x="740" y="20" width="120" height="58" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="800" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">Collectors</text>
+<text x="800" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">boto3</text>
+<rect x="875" y="20" width="120" height="58" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.6"/>
+<text x="935" y="45" text-anchor="middle" style="font-size:15.5px;fill:#0F172A;font-weight:700">AWS account</text>
+<text x="935" y="65" text-anchor="middle" style="font-size:13px;fill:#475569;font-weight:normal">STS + services</text>
+<line x1="125" y1="158" x2="259" y2="158" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="192.5" y="134" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round"><tspan style="font-family:Consolas, 'Courier New', monospace">POST /api/scans</tspan></text>
+<text x="192.5" y="151" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">{account_id}; regions = account's saved regions</text>
+<line x1="266" y1="204" x2="394" y2="204" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="330.5" y="180" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">INSERT scan</text>
+<text x="330.5" y="197" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">status = pending</text>
+<line x1="254" y1="238" x2="126" y2="238" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="189.5" y="231" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round"><tspan style="font-family:Consolas, 'Courier New', monospace">202 Accepted</tspan> {scan_id}</text>
+<line x1="266" y1="284" x2="529" y2="284" stroke="#1E293B" stroke-width="1.6" marker-end="url(#open)"/>
+<text x="398.0" y="260" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">execute(scan_id)</text>
+<text x="398.0" y="277" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">FastAPI background task</text>
+<line x1="524" y1="330" x2="396" y2="330" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="459.5" y="306" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">UPDATE scan</text>
+<text x="459.5" y="323" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">status = running</text>
+<line x1="536" y1="404" x2="934" y2="404" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="735.5" y="380" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round"><tspan style="font-family:Consolas, 'Courier New', monospace">sts:GetCallerIdentity</tspan></text>
+<text x="735.5" y="397" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">boto3 session from the local profile</text>
+<line x1="935" y1="438" x2="537" y2="438" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="732.5" y="431" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">account ID, caller ARN</text>
+<line x1="524" y1="522" x2="396" y2="522" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="459.5" y="498" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">UPDATE scan</text>
+<text x="459.5" y="515" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">status = failed, failure_reason</text>
+<path d="M545.0,536 h120 l10,10 v19 h-130 z" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.1"/>
+<text x="555.0" y="555" text-anchor="start" style="font-size:13px;fill:#422006;font-weight:normal">scan stops here</text>
+<rect x="335" y="454" width="345" height="125" fill="none" stroke="#64748B" stroke-width="1.2"/>
+<path d="M335,454 h36 v12 l-8,8 h-28 z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+<text x="341" y="469" text-anchor="start" style="font-size:13px;fill:#0F172A;font-weight:700">alt</text>
+<text x="379" y="469" text-anchor="start" style="font-size:13px;fill:#334155;font-weight:normal;font-style:italic">[account ≠ registered account, or AWS connection error]</text>
+<line x1="536" y1="641" x2="799" y2="641" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="668.0" y="634" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">collect_all(regions)</text>
+<line x1="794" y1="713" x2="537" y2="713" stroke="#1E293B" stroke-width="1.6" marker-end="url(#open)"/>
+<text x="662.0" y="706" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">progress</text>
+<line x1="524" y1="759" x2="396" y2="759" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="459.5" y="735" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">UPDATE scan</text>
+<text x="459.5" y="752" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">progress 0–90 %, message</text>
+<line x1="806" y1="805" x2="934" y2="805" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="870.5" y="781" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">Describe* / Get* / List*</text>
+<text x="870.5" y="798" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">read-only guard</text>
+<line x1="935" y1="839" x2="807" y2="839" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="867.5" y="832" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">configuration data or error</text>
+<path d="M806,867 h34 v22 h-26" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="848" y="875" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">store in snapshot</text>
+<text x="848" y="893" text-anchor="start" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">or record CollectionError</text>
+<rect x="470" y="657" width="520" height="246" fill="none" stroke="#64748B" stroke-width="1.2"/>
+<path d="M470,657 h44 v12 l-8,8 h-36 z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+<text x="476" y="672" text-anchor="start" style="font-size:13px;fill:#0F172A;font-weight:700">loop</text>
+<text x="522" y="672" text-anchor="start" style="font-size:13px;fill:#334155;font-weight:normal;font-style:italic">[global: IAM, S3, CloudTrail · then per region: EC2/VPC, RDS, KMS]</text>
+<line x1="794" y1="937" x2="537" y2="937" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="662.0" y="930" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">snapshot + collection errors</text>
+<line x1="536" y1="999" x2="664" y2="999" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="600.5" y="992" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">evaluate(snapshot, catalogue)</text>
+<path d="M671,1027 h34 v22 h-26" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="713" y="1035" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">run every catalogued check</text>
+<text x="713" y="1053" text-anchor="start" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">dataset missing → ERROR</text>
+<line x1="659" y1="1095" x2="537" y2="1095" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="679" y="1092" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">results + evidence:</text>
+<text x="679" y="1109" text-anchor="start" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">PASS / FAIL / ERROR / N/A</text>
+<path d="M536,1151 h34 v22 h-26" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="578" y="1159" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">apply contextual severity rules</text>
+<path d="M536,1201 h34 v22 h-26" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="578" y="1209" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">count statuses, posture score</text>
+<line x1="524" y1="1257" x2="396" y2="1257" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="459.5" y="1250" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">INSERT results, scan errors</text>
+<line x1="524" y1="1303" x2="396" y2="1303" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="459.5" y="1279" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">UPDATE scan</text>
+<text x="459.5" y="1296" text-anchor="middle" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">completed | partial (any ERROR); progress 100</text>
+<line x1="125" y1="1403" x2="259" y2="1403" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="192.5" y="1396" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round"><tspan style="font-family:Consolas, 'Courier New', monospace">GET /api/scans/{id}</tspan></text>
+<line x1="260" y1="1437" x2="126" y2="1437" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="192.5" y="1430" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">status, progress %, message</text>
+<rect x="85" y="1347" width="350" height="104" fill="none" stroke="#64748B" stroke-width="1.2"/>
+<path d="M85,1347 h44 v12 l-8,8 h-36 z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+<text x="91" y="1362" text-anchor="start" style="font-size:13px;fill:#0F172A;font-weight:700">loop</text>
+<text x="137" y="1362" text-anchor="start" style="font-size:13px;fill:#334155;font-weight:normal;font-style:italic">[every 1.5 s while pending / running]</text>
+<line x1="125" y1="1485" x2="259" y2="1485" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="192.5" y="1478" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">GET results, summary, compliance, errors</text>
+<line x1="266" y1="1519" x2="394" y2="1519" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="330.5" y="1512" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">SELECT stored results</text>
+<path d="M266,1547 h34 v22 h-26" fill="none" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="308" y="1555" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">framework coverage computed</text>
+<text x="308" y="1573" text-anchor="start" style="font-size:12.5px;fill:#475569;font-weight:normal;font-style:italic;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">from stored results</text>
+<line x1="254" y1="1603" x2="126" y2="1603" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="189.5" y="1596" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">dashboard data (JSON)</text>
+<line x1="125" y1="1675" x2="259" y2="1675" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="192.5" y="1668" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round"><tspan style="font-family:Consolas, 'Courier New', monospace">GET …/report</tspan> or <tspan style="font-family:Consolas, 'Courier New', monospace">…/report.pdf</tspan></text>
+<line x1="260" y1="1709" x2="126" y2="1709" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="192.5" y="1702" text-anchor="middle" style="font-size:14px;fill:#1E293B;font-weight:normal;paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round">HTML (Jinja2) or PDF (ReportLab) report</text>
+<rect x="85" y="1619" width="350" height="104" fill="none" stroke="#64748B" stroke-width="1.2"/>
+<path d="M85,1619 h36 v12 l-8,8 h-28 z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+<text x="91" y="1634" text-anchor="start" style="font-size:13px;fill:#0F172A;font-weight:700">opt</text>
+<text x="129" y="1634" text-anchor="start" style="font-size:13px;fill:#334155;font-weight:normal;font-style:italic">[user requests a report]</text>
+<line x1="120" y1="1787" x2="170" y2="1787" stroke="#1E293B" stroke-width="1.6" marker-end="url(#filled)"/>
+<text x="180" y="1792" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal">call</text>
+<line x1="250" y1="1787" x2="300" y2="1787" stroke="#1E293B" stroke-width="1.6" marker-end="url(#open)"/>
+<text x="310" y="1792" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal">asynchronous</text>
+<line x1="440" y1="1787" x2="490" y2="1787" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+<text x="500" y="1792" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal">reply</text>
+<rect x="575" y="1778" width="12" height="18" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+<text x="597" y="1792" text-anchor="start" style="font-size:14px;fill:#1E293B;font-weight:normal">active (processing)</text>
+</svg>

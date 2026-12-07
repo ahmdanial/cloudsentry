@@ -1,0 +1,183 @@
+/* CloudSentry design tokens: "Survey Instrument".
+ *
+ * The one source of colour, type, spacing, radius and motion for both front ends:
+ *   - cloudsentry-demo.html links this file directly (it must open from disk);
+ *   - cloudsentry-sme imports it from src/main.jsx.
+ * Fonts are self-hosted OFL files in ./fonts (licences alongside).
+ *
+ * Contrast (WCAG 2.1, measured on --ink-0 / --ink-2 / --ink-3):
+ *   --paper 16.7 / 15.3 / 14.1 · --paper-2 8.7 / 8.0 / 7.4 · --paper-3 5.6 / 5.1 / 4.7
+ *   severity and status colours >= 5.4 on every surface (critical is the lowest);
+ *   on their own tinted backgrounds >= 5.8. --beam-a 11.4 on --ink-0.
+ *   --beam-b (violet, 3.5) is decorative only and never carries text.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("fonts/bricolage-grotesque-latin-wght.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("fonts/martian-mono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Metric-matched fallbacks, so swapping in the web fonts does not move layout. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 104%;        /* measured: Bricolage is 5.6% wider than Arial at 400, 1.7% at 700 */
+  ascent-override: 89%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Martian Fallback";
+  src: local("Consolas"), local("Menlo"), local("Courier New");
+  size-adjust: 127%;        /* measured: Martian Mono advance is 1.27x Consolas */
+  ascent-override: 79%;
+  descent-override: 16%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ── Colour: surfaces ─────────────────────────────────────────────── */
+  --ink-0: #05070d;          /* page */
+  --ink-1: #0a0d16;          /* raised band */
+  --ink-2: #10141f;          /* card, input */
+  --ink-3: #171c29;          /* hover, selected row */
+  --line: #1d2331;           /* hairline */
+  --line-2: #2b3244;         /* strong hairline, control border */
+
+  /* ── Colour: text ─────────────────────────────────────────────────── */
+  --paper: #eceae3;          /* primary text */
+  --paper-2: #a3abbb;        /* secondary text */
+  --paper-3: #7d879a;        /* captions, labels (AA at all sizes) */
+
+  /* ── Colour: brand. Beam, focus and mark only. ────────────────────── */
+  --beam-a: #00d4ff;
+  --beam-b: #7c3aed;
+  --beam: linear-gradient(90deg, var(--beam-a), var(--beam-b));
+  --beam-v: linear-gradient(180deg, var(--beam-a), var(--beam-b));
+  --focus: var(--beam-a);
+
+  /* ── Colour: severity. Always paired with a glyph and a word. ─────── */
+  --sev-critical: #ff5468;   /* ◆ */
+  --sev-high: #ff8f3f;       /* ▲ */
+  --sev-medium: #f2cc4b;     /* ■ */
+  --sev-low: #74b9ff;        /* ● */
+  --sev-critical-bg: #2a0c12;
+  --sev-high-bg: #2a160a;
+  --sev-medium-bg: #262009;
+  --sev-low-bg: #0c1c2c;
+
+  /* ── Colour: result status ────────────────────────────────────────── */
+  --st-pass: #4fdda0;        /* ✓ */
+  --st-fail: var(--sev-critical);
+  --st-error: #c9ced8;       /* ⊘ hatched: never looks like PASS or a severity */
+  --st-na: var(--paper-3);   /* – */
+
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
+  --font-text: "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
+  --font-mono: "Martian Mono", "Martian Fallback", ui-monospace, Consolas, monospace;
+
+  --fs-micro: 0.6875rem;     /* 11: mono labels only, uppercase */
+  --fs-caption: 0.8125rem;   /* 13 */
+  --fs-body: 1rem;           /* 16 */
+  --fs-lead: clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem);
+  --fs-h3: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  --fs-h2: clamp(2.25rem, 1.2rem + 4.2vw, 5.5rem);
+  --fs-display: clamp(3.5rem, 0.6rem + 12.4vw, 15.5rem);
+
+  --track-display: -0.045em;
+  --track-tight: -0.025em;
+  --track-label: 0.08em;
+  --lh-display: 0.88;
+  --lh-tight: 1.05;
+  --lh-body: 1.6;
+
+  /* ── Space: 4px base ──────────────────────────────────────────────── */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 160px;
+  --gutter: 16px;            /* page side gutter; widened below */
+  --col-gap: 16px;
+  --measure: 62ch;
+  --max: 1680px;
+
+  /* ── Radius: instruments are mostly square ────────────────────────── */
+  --r-0: 0; --r-1: 2px; --r-2: 6px; --r-3: 10px; --r-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────────────────────── */
+  --dur-1: 120ms;            /* hover, press */
+  --dur-2: 200ms;            /* state change */
+  --dur-3: 280ms;            /* panel, drawer (UI ceiling) */
+  --dur-story: 700ms;        /* landing-page reveals only */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Elevation: hairlines, not shadows ────────────────────────────── */
+  --shadow-pop: 0 24px 64px -24px rgb(0 0 0 / 0.8);
+  --z-nav: 100; --z-drawer: 200; --z-cursor: 300;
+}
+
+@media (min-width: 768px) { :root { --gutter: 32px; --col-gap: 24px; } }
+@media (min-width: 1440px) { :root { --gutter: 48px; --col-gap: 32px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-story: 0ms; }
+}
+
+/* ── Shared primitives ───────────────────────────────────────────────── */
+
+.cs-sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Severity tag: glyph + word + colour, so colour is never the only signal. */
+.cs-sev {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font: 500 var(--fs-micro) / 1 var(--font-mono);
+  letter-spacing: var(--track-label); text-transform: uppercase; white-space: nowrap;
+  color: var(--sev-c, var(--paper-2));
+}
+.cs-sev::before { content: var(--sev-g, "–"); font-size: 1.1em; line-height: 1; }
+.cs-sev[data-sev="Critical"] { --sev-c: var(--sev-critical); --sev-g: "◆"; }
+.cs-sev[data-sev="High"]     { --sev-c: var(--sev-high);     --sev-g: "▲"; }
+.cs-sev[data-sev="Medium"]   { --sev-c: var(--sev-medium);   --sev-g: "■"; }
+.cs-sev[data-sev="Low"]      { --sev-c: var(--sev-low);      --sev-g: "●"; }
+/* Dimmed (not a failure): muted word, severity colour kept on the glyph. No opacity, so text stays AA. */
+.cs-sev[data-dim]            { color: var(--paper-3); }
+.cs-sev[data-dim]::before    { color: var(--sev-c); }
+
+/* Result status: PASS ✓ · FAIL ✕ · ERROR ⊘ (hatched) · N/A – */
+.cs-status {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font: 600 var(--fs-micro) / 1 var(--font-mono); letter-spacing: var(--track-label);
+  color: var(--st-c, var(--paper-2)); white-space: nowrap;
+}
+.cs-status::before {
+  content: var(--st-g, "–"); display: inline-grid; place-items: center;
+  width: 1.6em; height: 1.6em; border: 1px solid currentColor; border-radius: var(--r-1); font-size: 0.95em;
+}
+.cs-status[data-status="PASS"]  { --st-c: var(--st-pass);  --st-g: "✓"; }
+.cs-status[data-status="FAIL"]  { --st-c: var(--st-fail);  --st-g: "✕"; }
+.cs-status[data-status="ERROR"] { --st-c: var(--st-error); --st-g: "⊘"; }
+.cs-status[data-status="ERROR"]::before {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, transparent 0 3px, rgb(201 206 216 / 0.22) 3px 4px);
+}
+.cs-status[data-status="NOT_APPLICABLE"] { --st-c: var(--st-na); --st-g: "–"; }
+
+/* One focus ring everywhere. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

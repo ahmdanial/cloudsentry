@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1265" viewBox="0 0 1000 1265" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title>Figure 4.1: CloudSentry system architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .zone-label { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; fill: #475569; }
+      .t  { font-size: 18px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .d  { font-size: 15px; fill: #334155; text-anchor: middle; }
+      .ds { font-size: 13.5px; fill: #334155; text-anchor: middle; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .lbl { font-size: 14px; fill: #475569; font-style: italic; }
+      .flow { stroke: #334155; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .cfg  { stroke: #334155; stroke-width: 1.8; fill: none; stroke-dasharray: 7 5; marker-end: url(#arrow); }
+      .proc { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.6; }
+      .data { fill: #F5F3FF; stroke: #7C3AED; stroke-width: 1.6; }
+      .conf { fill: #F8FAFC; stroke: #64748B; stroke-width: 1.6; }
+      .file { fill: #FFFFFF; stroke: #64748B; stroke-width: 1.3; }
+      .ui   { fill: #ECFDF5; stroke: #059669; stroke-width: 1.6; }
+      .aws  { fill: #FFF7ED; stroke: #EA580C; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="1265" fill="#FFFFFF"/>
+
+  <!-- ===== AWS (remote) ===== -->
+  <rect x="20" y="20" width="960" height="145" rx="14" fill="#FFFBF5" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="40" y="50" class="zone-label">AMAZON WEB SERVICES (REMOTE)</text>
+  <rect x="650" y="45" width="280" height="103" rx="10" class="aws"/>
+  <text x="790" y="76" class="t">AWS account</text>
+  <text x="790" y="101" class="d">IAM, S3, CloudTrail, EC2/VPC,</text>
+  <text x="790" y="122" class="d">RDS and KMS resources</text>
+
+  <!-- ===== User machine ===== -->
+  <rect x="20" y="190" width="960" height="1005" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="40" y="218" class="zone-label">USER MACHINE (SELF-HOSTED, SINGLE USER)</text>
+
+  <!-- Browser -->
+  <rect x="75" y="235" width="230" height="95" rx="10" class="ui"/>
+  <text x="190" y="263" class="t">Web browser</text>
+  <text x="190" y="288" class="d">React dashboard</text>
+  <text x="190" y="310" class="d"><tspan class="mono">localhost:5173</tspan> (Vite)</text>
+
+  <!-- Local AWS profile -->
+  <rect x="375" y="235" width="250" height="95" rx="10" class="conf"/>
+  <text x="500" y="263" class="t">Local AWS profile</text>
+  <text x="500" y="288" class="d"><tspan class="mono">~/.aws</tspan> config / credentials</text>
+  <text x="500" y="310" class="d">keys not stored or logged</text>
+
+  <!-- ===== FastAPI backend ===== -->
+  <rect x="45" y="380" width="910" height="790" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/>
+  <text x="215" y="409" style="font-size:16px;font-weight:700;fill:#1D4ED8">FastAPI backend · uvicorn · <tspan class="mono">127.0.0.1:8000</tspan></text>
+
+  <!-- Row 1 -->
+  <rect x="75" y="430" width="220" height="110" rx="10" class="proc"/>
+  <text x="185" y="462" class="t">REST API</text>
+  <text x="185" y="488" class="d">FastAPI routes <tspan class="mono">/api/*</tspan></text>
+  <text x="185" y="510" class="d">Pydantic validation</text>
+
+  <rect x="370" y="430" width="210" height="110" rx="10" class="proc"/>
+  <text x="475" y="462" class="t">Scan orchestrator</text>
+  <text x="475" y="488" class="d">verify account (STS)</text>
+  <text x="475" y="510" class="d">collect → evaluate → save</text>
+
+  <rect x="665" y="430" width="265" height="110" rx="10" class="proc"/>
+  <text x="797" y="457" class="t">Collectors (boto3)</text>
+  <text x="797" y="481" class="d">IAM · S3 · CloudTrail</text>
+  <text x="797" y="502" class="d">EC2/VPC · RDS · KMS (per region)</text>
+  <text x="797" y="523" class="d">read-only call guard</text>
+
+  <!-- Pipeline (right column) -->
+  <rect x="665" y="590" width="265" height="80" rx="10" class="data" stroke-dasharray="6 4"/>
+  <text x="797" y="623" class="t">Configuration snapshot</text>
+  <text x="797" y="648" class="d">in-memory · per service &amp; region</text>
+
+  <rect x="665" y="720" width="265" height="90" rx="10" class="proc"/>
+  <text x="797" y="749" class="t">Rule engine</text>
+  <text x="797" y="773" class="d">checks as pure functions</text>
+  <text x="797" y="795" class="d">PASS · FAIL · ERROR · N/A</text>
+
+  <rect x="665" y="860" width="265" height="90" rx="10" class="proc"/>
+  <text x="797" y="889" class="t">Compliance mapper</text>
+  <text x="797" y="913" class="d">CIS AWS 3.0 · NIST CSF 2.0</text>
+  <text x="797" y="935" class="d">ISO/IEC 27001:2022</text>
+
+  <rect x="665" y="1000" width="265" height="90" rx="10" class="proc"/>
+  <text x="797" y="1029" class="t">Risk scorer</text>
+  <text x="797" y="1053" class="d">contextual severity rules</text>
+  <text x="797" y="1075" class="d">posture score (0–100)</text>
+
+  <!-- Check catalogue -->
+  <rect x="370" y="730" width="210" height="200" rx="10" class="conf"/>
+  <text x="475" y="758" class="t">Check catalogue</text>
+  <path d="M400,775 h125 l15,15 v35 h-140 z" class="file"/>
+  <path d="M525,775 v15 h15" fill="none" stroke="#64748B" stroke-width="1.3"/>
+  <text x="470" y="806" class="d mono">checks.yaml</text>
+  <path d="M400,860 h125 l15,15 v35 h-140 z" class="file"/>
+  <path d="M525,860 v15 h15" fill="none" stroke="#64748B" stroke-width="1.3"/>
+  <text x="470" y="891" class="d mono">frameworks.yaml</text>
+
+  <!-- SQLite -->
+  <path d="M370,1004 a105,14 0 0 0 210,0 a105,14 0 0 0 -210,0 V1096 a105,14 0 0 0 210,0 V1004" class="data"/>
+  <text x="475" y="1045" class="t">SQLite</text>
+  <text x="475" y="1068" class="d">SQLAlchemy ORM</text>
+  <text x="475" y="1089" class="ds mono">~/.cloudsentry/*.db</text>
+
+  <!-- Report generator -->
+  <rect x="75" y="990" width="220" height="120" rx="10" class="proc"/>
+  <text x="185" y="1020" class="t">Report generator</text>
+  <text x="185" y="1045" class="d">HTML (Jinja2)</text>
+  <text x="185" y="1067" class="d">PDF (ReportLab)</text>
+  <text x="185" y="1089" class="ds">account ID redacted</text>
+
+  <!-- ===== Arrows ===== -->
+  <!-- Browser -> API -->
+  <line x1="185" y1="330" x2="185" y2="428" class="flow"/>
+  <text x="197" y="358" class="lbl">HTTP / JSON  (<tspan class="mono" style="font-style:normal">/api</tspan>)</text>
+
+  <!-- API -> orchestrator -> collectors -->
+  <line x1="295" y1="485" x2="368" y2="485" class="flow"/>
+  <text x="332" y="476" class="lbl" text-anchor="middle">start scan</text>
+  <line x1="580" y1="485" x2="663" y2="485" class="flow"/>
+  <text x="622" y="476" class="lbl" text-anchor="middle">collect</text>
+
+  <!-- Collectors -> AWS -->
+  <line x1="870" y1="430" x2="870" y2="150" class="flow"/>
+  <text x="860" y="227" class="lbl" text-anchor="end">read-only HTTPS calls</text>
+  <text x="860" y="246" class="lbl" text-anchor="end">Describe* / Get* / List*</text>
+
+  <!-- Collectors -> local profile -->
+  <path d="M720,430 V283 H627" class="cfg"/>
+  <text x="673" y="274" class="lbl" text-anchor="middle">profile name</text>
+
+  <!-- Pipeline column -->
+  <line x1="797" y1="540" x2="797" y2="588" class="flow"/>
+  <text x="788" y="569" class="lbl" text-anchor="end">datasets</text>
+  <line x1="797" y1="670" x2="797" y2="718" class="flow"/>
+  <text x="788" y="699" class="lbl" text-anchor="end">evaluated by</text>
+  <line x1="797" y1="810" x2="797" y2="858" class="flow"/>
+  <text x="788" y="839" class="lbl" text-anchor="end">check results</text>
+  <line x1="797" y1="950" x2="797" y2="998" class="flow"/>
+  <text x="788" y="979" class="lbl" text-anchor="end">mapped results</text>
+
+  <!-- Catalogue -> rule engine, compliance mapper -->
+  <line x1="580" y1="795" x2="663" y2="795" class="flow"/>
+  <text x="622" y="786" class="lbl" text-anchor="middle">metadata</text>
+  <line x1="580" y1="890" x2="663" y2="890" class="flow"/>
+  <text x="622" y="881" class="lbl" text-anchor="middle">mappings</text>
+
+  <!-- Risk scorer -> SQLite -->
+  <line x1="665" y1="1045" x2="582" y2="1045" class="flow"/>
+  <text x="622" y="1036" class="lbl" text-anchor="middle">persist</text>
+
+  <!-- SQLite -> report generator -->
+  <line x1="370" y1="1062" x2="297" y2="1062" class="flow"/>
+  <text x="333" y="1053" class="lbl" text-anchor="middle">results</text>
+
+  <!-- API -> report generator -->
+  <line x1="140" y1="540" x2="140" y2="988" class="flow"/>
+  <text x="152" y="760" class="lbl">report</text>
+  <text x="152" y="779" class="lbl">requests</text>
+  <text x="152" y="798" class="lbl">(HTML, PDF)</text>
+
+  <!-- API <-> SQLite -->
+  <path d="M250,542 V585 H333 V1018 H368" class="flow" marker-start="url(#arrow)"/>
+  <text x="0" y="0" class="lbl" text-anchor="middle" transform="translate(350 800) rotate(-90)">read / write scans, results, risk acceptances</text>
+
+  <!-- ===== Legend ===== -->
+  <g transform="translate(0 1228)">
+    <line x1="150" y1="0" x2="200" y2="0" class="flow"/>
+    <text x="210" y="5" style="font-size:14px;fill:#334155">call / data flow</text>
+    <line x1="385" y1="0" x2="435" y2="0" class="cfg"/>
+    <text x="445" y="5" style="font-size:14px;fill:#334155">local configuration lookup</text>
+    <rect x="660" y="-9" width="26" height="18" rx="4" class="data" stroke-dasharray="5 3"/>
+    <text x="696" y="5" style="font-size:14px;fill:#334155">in-memory data</text>
+  </g>
+</svg>

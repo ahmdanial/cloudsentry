@@ -1,0 +1,40 @@
+# Credentials and secrets — never commit
+*accessKeys*.csv
+*credentials*.csv
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# CloudSentry runtime data
+*.sqlite3
+*.db
+reports_out/
+
+# Sandbox test environment and tool output (contains resource and account IDs)
+scripts/sandbox/seeded-resources.txt
+prowler/prowler-output/
+
+# Frontend
+node_modules/
+dist/
+# Built by scripts/build-demo-site.sh; the Pages workflow rebuilds it.
+site/
+
+# Python packaging metadata
+*.egg-info/
+
+# FYP report and slides: kept locally, not published
+*.docx
+*.pptx
+~$*
+
+# Local Claude Code settings
+.claude/

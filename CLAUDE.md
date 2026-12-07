@@ -1,0 +1,5 @@
+- After editing `checks.yaml` or `frameworks.yaml`, run `backend\.venv\Scripts\python.exe scripts\build_demo_catalogue.py`.
+- Then run `node cloudsentry-demo-assets\prerender.js`. It rewrites the static sample-scan and framework-trace HTML in `cloudsentry-demo.html` from `catalogue.js` and `sample-scan.js`. Run it after editing `sample-scan.js` too, and never hand-edit the `<!-- prerender:... -->` blocks.
+- Treat `backend/cloudsentry/catalogue/checks.yaml` as the source of truth for check definitions.
+- Keep every AWS call read-only; the code-level guard in `aws/session.py` blocks other operations.
+- Report failed checks as `ERROR`, never as `PASS`.

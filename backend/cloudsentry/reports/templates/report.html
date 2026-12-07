@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudSentry Assessment Report – Scan {{ scan.id }}</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5b6675; --line:#d9dee5; --bg:#ffffff; --soft:#f4f6f9;
+          --crit:#b42318; --high:#c4320a; --med:#b54708; --low:#475467; --pass:#067647; --err:#6941c6; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 36px 0 12px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .kpi b { display: block; font-size: 24px; }
+  .sev { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; }
+  .sev-Critical { background: var(--crit); } .sev-High { background: var(--high); }
+  .sev-Medium { background: var(--med); } .sev-Low { background: var(--low); }
+  .st-Failed { color: var(--crit); font-weight: 600; } .st-Passed { color: var(--pass); font-weight: 600; }
+  .st-Incomplete { color: var(--err); font-weight: 600; } .st-Not-assessed, .st-Not-applicable { color: var(--muted); }
+  .finding { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; break-inside: avoid; }
+  .finding header { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .finding .id { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  pre { background: var(--soft); padding: 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; margin: 6px 0; }
+  .notice { border-left: 4px solid var(--med); background: #fffaeb; padding: 10px 14px; margin: 12px 0; }
+  .accepted { opacity: .75; } .tag { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+  .break-word { word-break: break-all; }
+  @media print {
+    main { padding: 0; max-width: none; } h2 { break-after: avoid; } .no-print { display: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+<p class="no-print notice">To save as PDF, use your browser's <b>Print → Save as PDF</b>. Page breaks are formatted for printing.</p>
+
+{% if demo_notice %}<p class="notice"><b>{{ demo_notice }}</b></p>{% endif %}
+<h1>CloudSentry Security Assessment Report</h1>
+<p class="muted">AWS configuration misconfiguration and compliance-mapping assessment</p>
+
+<table>
+  <tr><th style="width:220px">Account</th><td>{{ account.display_name }} ({{ account.aws_account_id }})</td></tr>
+  <tr><th>Scan ID</th><td>{{ scan.id }}</td></tr>
+  <tr><th>Scan status</th><td>{{ scan.status }}</td></tr>
+  <tr><th>Scan started / finished (UTC)</th><td>{{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') if scan.started_at else '–' }} / {{ scan.finished_at.strftime('%Y-%m-%d %H:%M:%S') if scan.finished_at else '–' }}</td></tr>
+  <tr><th>Duration</th><td>{{ '%.1f s' % (scan.duration_ms / 1000) if scan.duration_ms is not none else '–' }}</td></tr>
+  <tr><th>Regions assessed</th><td>{{ scan.regions | join(', ') }}</td></tr>
+  <tr><th>Identity used (read-only)</th><td class="break-word">{{ scan.caller_arn or '–' }}</td></tr>
+  <tr><th>Engine / catalogue version</th><td>{{ scan.engine_version }} / {{ scan.catalogue_version }}</td></tr>
+  <tr><th>Report generated (UTC)</th><td>{{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }}</td></tr>
+</table>
+
+<h2>1. Executive summary</h2>
+<div class="kpis">
+  <div class="kpi"><span class="muted small">Posture score</span><b>{{ summary.posture_score if summary.posture_score is not none else 'n/a' }}</b><span class="small muted">out of 100</span></div>
+  {% for sev in severities %}
+  <div class="kpi"><span class="muted small">Open {{ sev }}</span><b>{{ summary.open_findings_by_severity[sev] }}</b></div>
+  {% endfor %}
+</div>
+<p>
+  CloudSentry evaluated <b>{{ summary.counts.PASS + summary.counts.FAIL }}</b> resource-level checks:
+  <b>{{ summary.counts.PASS }}</b> passed and <b>{{ summary.counts.FAIL }}</b> failed.
+  <b>{{ summary.counts.ERROR }}</b> could not be evaluated and
+  <b>{{ summary.counts.NOT_APPLICABLE }}</b> had no in-scope resources.
+  {% if summary.accepted_findings %}
+  {{ summary.accepted_findings }} failed finding(s) are marked as risk-accepted; excluding them, the adjusted posture score is
+  <b>{{ summary.adjusted_posture_score }}</b>.
+  {% endif %}
+</p>
+{% if summary.counts.ERROR %}
+<p class="notice"><b>Incomplete assessment:</b> {{ summary.counts.ERROR }} check result(s) could not be evaluated
+  (see section 5). These are <b>not</b> counted as passed, and the score above excludes them.</p>
+{% endif %}
+
+<h3>Results by category</h3>
+<table>
+  <tr><th>Category</th><th>Passed</th><th>Failed</th><th>Error</th><th>Not applicable</th></tr>
+  {% for cat, c in summary.by_category.items() %}
+  <tr><td>{{ cat }}</td><td>{{ c.PASS }}</td><td>{{ c.FAIL }}</td><td>{{ c.ERROR }}</td><td>{{ c.NOT_APPLICABLE }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>2. Scope and methodology</h2>
+<ul>
+  <li>CloudSentry connected with the AWS identity shown above. That identity should hold only the AWS managed
+      <code>SecurityAudit</code> and <code>ViewOnlyAccess</code> policies. In addition, the software blocks every
+      API operation that is not read-only. <b>No configuration was changed.</b></li>
+  <li>{{ catalogue.checks | length }} automated checks covering IAM, storage (S3, EBS, RDS), network
+      (security groups, network ACLs, VPC flow logs, instance metadata), logging (CloudTrail) and encryption keys (KMS).
+      Each finding names the rule (check ID) that produced it and the configuration evidence it evaluated.</li>
+  <li>Severity follows the CloudSentry rubric (exposure, impact, exploitability). A small number of documented
+      context rules adjust severity; any adjustment is stated on the finding.</li>
+  <li>Posture score = 100 × (1 − Σ weight × failed ÷ Σ weight × evaluated), with weights
+      {% for s in severities %}{{ s }} = {{ weights[s] }}{{ ', ' if not loop.last }}{% endfor %}.
+      It is a relative indicator for tracking improvement over time within this account. It is not a compliance percentage.</li>
+  <li>Results reflect the configuration at the time of the scan only.</li>
+</ul>
+
+<h2>3. Findings ({{ findings | length }})</h2>
+{% if not findings %}<p>No failed checks.</p>{% endif %}
+{% for f in findings %}
+<div class="finding{{ ' accepted' if f.accepted }}">
+  <header>
+    <span class="sev sev-{{ f.severity }}">{{ f.severity }}</span>
+    <b>{{ f.meta.title }}</b>
+    <span class="id">{{ f.meta.id }}</span>
+    {% if f.accepted %}<span class="tag">Risk accepted</span>{% endif %}
+  </header>
+  <p class="small break-word"><b>Resource:</b> {{ f.row.resource_id }} · <b>Region:</b> {{ f.row.region }} · <b>Type:</b> {{ f.row.resource_type }}</p>
+  <p>{{ f.row.message }}</p>
+  {% if f.row.severity_reason %}<p class="small"><b>Severity adjusted from {{ f.meta.severity }}:</b> {{ f.row.severity_reason }}</p>{% endif %}
+  <p><b>Why it matters:</b> {{ f.meta.rationale }}</p>
+  <p><b>Recommended remediation:</b> {{ f.meta.remediation_text }}</p>
+  {% if f.meta.remediation_cli %}<pre>{{ f.meta.remediation_cli }}</pre>{% endif %}
+  <p class="small"><b>Mappings:</b>
+    {% for m in f.meta.mappings %}<span class="tag">{{ m.framework | replace('_', ' ') }} {{ m.control_id }}</span> {% endfor %}
+    {% if f.meta.cis_extension %}<span class="tag">CloudSentry extension (no direct CIS control)</span>{% endif %}
+  </p>
+  <details><summary class="small">Evidence evaluated</summary><pre>{{ f.row.evidence | pretty_json }}</pre></details>
+</div>
+{% endfor %}
+
+<h2>4. Framework mapping coverage</h2>
+<p class="notice">{{ compliance.disclaimer }}</p>
+{% for fw in compliance.frameworks %}
+<h3>{{ fw.label }}: {{ '%g%%' % fw.score_percent if fw.score_percent is not none else 'n/a' }}</h3>
+<p class="small">Compliance score = controls passed ÷ (passed + failed) for the controls CloudSentry can assess.<br>
+  {% for status, n in fw.summary.items() %}{{ status }}: <b>{{ n }}</b>{{ ' · ' if not loop.last }}{% endfor %}
+</p>
+<table>
+  <tr><th style="width:80px">Control</th><th>Title</th><th style="width:120px">Status</th><th style="width:260px">CloudSentry checks</th></tr>
+  {% for c in fw.controls %}
+  <tr>
+    <td>{{ c.control_id }}</td><td>{{ c.title }}</td>
+    <td class="st-{{ c.status | replace(' ', '-') }}">{{ c.status }}</td>
+    <td class="small">{% for ch in c.checks %}{{ ch.check_id }} ({{ ch.status }}){{ ', ' if not loop.last }}{% else %}–{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+
+<h2>5. Checks that could not be evaluated</h2>
+{% if not errors and not error_results %}<p>None. Every API call needed for the assessment succeeded.</p>{% endif %}
+{% if errors %}
+<table>
+  <tr><th>API call</th><th>Region</th><th>Cause</th><th>What to do</th><th>AWS error</th></tr>
+  {% for e in errors %}
+  <tr><td><code>{{ e.api_call }}</code></td><td>{{ e.region }}</td><td>{{ e.cause }}</td><td class="small">{{ e.guidance }}</td><td class="small break-word">{{ e.error_code }}: {{ e.message }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>6. Passed checks</h2>
+<table>
+  <tr><th>Check</th><th>Title</th><th>Resources passed</th></tr>
+  {% for check_id, n in passed_by_check | dictsort %}
+  <tr><td>{{ check_id }}</td><td>{{ catalogue.checks[check_id].title }}</td><td>{{ n }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>7. Limitations</h2>
+<ul>
+  <li>Only the checks listed in this report were assessed. Framework controls marked "Not assessed" were not
+      evaluated, and controls that are manual, organisational or procedural cannot be assessed by this tool.</li>
+  <li>Severity is assessed per configuration. CloudSentry does not analyse whether a resource is actually
+      reachable end to end (for example, whether an exposed security group is attached to a running instance).</li>
+  <li>CS-LOG-001 checks for an active multi-region trail but does not inspect event selectors.</li>
+  <li>Remediation steps are recommendations. Test changes in a non-production environment first. CloudSentry
+      never applies changes automatically.</li>
+</ul>
+<p class="small muted">Generated by CloudSentry {{ engine_version }}.</p>
+</main>
+</body>
+</html>

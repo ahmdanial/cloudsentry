@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CloudSentry demo: design system proposal</title>
+<meta name="color-scheme" content="light" />
+<link rel="icon" type="image/svg+xml" href="../branding/cloudsentry-mark.svg" />
+<link rel="stylesheet" href="demo-tokens.css" />
+<style>
+  /* Preview-page layout only. Every value comes from demo-tokens.css. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 var(--fs-body) / var(--lh-body) var(--font-text); letter-spacing: var(--track-text);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--accent-press); }
+  .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--margin); }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); }
+  section { padding-block: var(--section) 0; }
+  section + section { border-top: var(--hairline); margin-top: var(--section); }
+  .label {
+    font: 500 var(--fs-label) / 1 var(--font-text); letter-spacing: var(--track-label);
+    text-transform: uppercase; color: var(--ink-3); margin: 0; line-height: 1.5;
+  }
+  .sec-head { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin-bottom: var(--s-8); }
+  .sec-head .label { grid-column: 1 / span 3; }
+  .sec-head h2 {
+    grid-column: 4 / -1; margin: 0; font: 400 var(--fs-display) / var(--lh-display) var(--font-display);
+    letter-spacing: var(--track-display); max-width: 14ch;
+  }
+  .body { grid-column: 4 / span 6; color: var(--ink-2); max-width: var(--measure); margin: 0 0 var(--s-7); }
+  @media (max-width: 767px) {
+    .sec-head .label, .sec-head h2, .body { grid-column: 1 / -1; }
+    .sec-head .label { margin-bottom: var(--s-4); }
+  }
+
+  /* ── Masthead ────────────────────────────────────────────────────── */
+  .top { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); justify-content: space-between; align-items: center; padding-block: var(--s-5); border-bottom: var(--hairline); }
+  .brand { display: inline-flex; align-items: center; gap: var(--s-3); font-weight: 600; color: var(--ink); text-decoration: none; }
+  .hero { padding-block: var(--s-10) var(--s-9); position: relative; }
+  .hero-kicker { grid-column: 1 / -1; margin-bottom: var(--s-7); }
+  .hero h1 {
+    grid-column: 1 / span 11; margin: 0;
+    font: 400 var(--fs-hero) / var(--lh-hero) var(--font-display); letter-spacing: var(--track-hero);
+  }
+  .hero h1 em { font-style: italic; }
+  .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .line > span { display: inline-block; }
+  .hero-lead { grid-column: 7 / span 5; margin: var(--s-8) 0 0; font-size: var(--fs-lead); line-height: var(--lh-tight); color: var(--ink-2); max-width: var(--measure-lead); }
+  .shield { position: absolute; right: var(--margin); top: var(--s-10); inline-size: clamp(72px, 9vw, 160px); color: var(--ink); }
+  .shield path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  @media (max-width: 767px) {
+    .hero h1, .hero-lead { grid-column: 1 / -1; }
+    .shield { top: var(--s-7); inline-size: 48px; }
+  }
+  /* Load-in demo: CSS only, so it plays without JS and is removed under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .line > span { animation: rise var(--dur-hero) var(--ease-out-expo) both; }
+    .hero .line:nth-child(2) > span { animation-delay: calc(var(--stagger) * 1); }
+    .hero .line:nth-child(3) > span { animation-delay: calc(var(--stagger) * 2); }
+    .hero-lead { animation: fade var(--dur-reveal) var(--ease-out) calc(var(--stagger) * 4) both; }
+    .shield path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1800ms var(--ease-in-out) 300ms forwards; }
+  }
+  @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+  @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* ── Colour ──────────────────────────────────────────────────────── */
+  .swatches { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border-top: var(--hairline); }
+  .sw { padding: var(--s-5) var(--s-4) var(--s-5) 0; border-bottom: var(--hairline); }
+  .chip { display: block; block-size: 56px; margin-bottom: var(--s-4); border: var(--hairline); }
+  .sw b { display: block; font-weight: 500; font-size: var(--fs-small); }
+  .sw code, .sw small { display: block; font: 400 var(--fs-label) / 1.6 var(--font-mono); color: var(--ink-3); }
+  .group { grid-column: 1 / -1; margin: var(--s-8) 0 var(--s-4); }
+
+  /* ── Type ────────────────────────────────────────────────────────── */
+  .specimen { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: var(--s-6); border-top: var(--hairline); align-items: baseline; }
+  .specimen .meta { grid-column: 1 / span 3; font: 400 var(--fs-label) / 1.7 var(--font-mono); color: var(--ink-3); }
+  .specimen .sample { grid-column: 4 / -1; margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 767px) { .specimen .meta, .specimen .sample { grid-column: 1 / -1; } .specimen .meta { margin-bottom: var(--s-3); } }
+  .t-hero { font: 400 var(--fs-hero) / var(--lh-hero) var(--font-display); letter-spacing: var(--track-hero); }
+  .t-display { font: 400 var(--fs-display) / var(--lh-display) var(--font-display); letter-spacing: var(--track-display); }
+  .t-h3 { font: 400 var(--fs-h3) / var(--lh-heading) var(--font-display); }
+  .t-lead { font-size: var(--fs-lead); line-height: var(--lh-tight); color: var(--ink-2); max-width: var(--measure-lead); }
+  .t-body { max-width: var(--measure); }
+  .t-small { font-size: var(--fs-small); color: var(--ink-2); }
+  .t-score { font: 400 var(--fs-score) / 0.85 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; }
+  .t-score span { font-size: 0.22em; color: var(--ink-3); letter-spacing: 0; }
+  pre.t-code {
+    margin: 0; padding: var(--s-4) var(--s-5); background: var(--ink); color: var(--paper);
+    border-radius: var(--r-1); font: 400 0.875rem / 1.6 var(--font-mono); overflow-x: auto;
+  }
+
+  /* ── Space & grid ────────────────────────────────────────────────── */
+  .scale { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
+  .scale li { display: grid; grid-template-columns: 8ch 7ch 1fr; gap: var(--s-4); align-items: center; padding-block: var(--s-2); border-top: var(--hairline); font: 400 var(--fs-label) / 1 var(--font-mono); color: var(--ink-3); }
+  .scale i { display: block; block-size: 8px; background: var(--ink); inline-size: var(--w); max-inline-size: 100%; }
+  .gridshow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; block-size: 120px; margin-top: var(--s-7); }
+  .gridshow span { border-inline: 1px solid var(--rule); display: grid; place-items: end center; padding-bottom: var(--s-2); font: 400 var(--fs-label) / 1 var(--font-mono); color: var(--ink-3); }
+  .compose { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: var(--s-8); padding-top: var(--s-6); border-top: var(--hairline-strong); }
+  .compose .label { grid-column: 1 / span 2; }
+  .compose h3 { grid-column: 3 / span 6; margin: 0; }
+  .compose p { grid-column: 9 / span 4; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+  @media (max-width: 767px) { .compose .label, .compose h3, .compose p { grid-column: 1 / -1; margin-bottom: var(--s-4); } }
+
+  /* ── Components ──────────────────────────────────────────────────── */
+  .row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-5) var(--s-7); align-items: center; padding-block: var(--s-6); border-top: var(--hairline); }
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--s-3); min-block-size: 48px; padding: 0 var(--s-6);
+    border-radius: var(--r-pill); font: 500 var(--fs-small) / 1 var(--font-text); text-decoration: none; cursor: pointer;
+    border: 1px solid transparent; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .btn-primary { background: var(--accent); color: var(--paper); }
+  .btn-primary:hover { background: var(--accent-press); color: var(--paper); }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
+  .btn-quiet:hover { background: var(--paper-sunk); color: var(--ink); }
+  .btn .arr { display: inline-block; transition: transform var(--dur-base) var(--ease-out); }
+  .btn:hover .arr { transform: translateX(4px); }
+  .filter { display: inline-flex; gap: var(--s-2); flex-wrap: wrap; }
+  .filter button {
+    min-block-size: 40px; padding: 0 var(--s-4); border-radius: var(--r-pill); border: 1px solid var(--rule-strong);
+    background: transparent; color: var(--ink); font: 500 var(--fs-small) / 1 var(--font-text); cursor: pointer;
+  }
+  .filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .filter button[aria-pressed="true"] .cs-sev { color: var(--paper); }
+
+  /* ── Motion ──────────────────────────────────────────────────────── */
+  .curves { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
+  .curves li { display: grid; grid-template-columns: minmax(0, 18ch) minmax(0, 1fr); gap: var(--s-5); align-items: center; padding-block: var(--s-4); border-top: var(--hairline); }
+  .curves b { display: block; font-weight: 500; font-size: var(--fs-small); }
+  .curves code { font: 400 var(--fs-label) / 1.6 var(--font-mono); color: var(--ink-3); }
+  .track { position: relative; block-size: 12px; border-bottom: 1px solid var(--rule); }
+  .track i { position: absolute; left: 0; top: 0; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--ink); }
+  .curves.go .track i { animation: travel var(--d) var(--e) both; }
+  @keyframes travel { to { transform: translateX(calc(var(--run) - 12px)); } }
+  .motion-note { grid-column: 1 / -1; margin-top: var(--s-5); }
+
+  /* ── Sample-scan map proposal ────────────────────────────────────── */
+  .areas { grid-column: 1 / span 8; margin: 0; }
+  @media (max-width: 1023px) { .areas { grid-column: 1 / -1; } }
+  .areas caption { text-align: left; caption-side: top; padding-bottom: var(--s-4); font-size: var(--fs-lead); line-height: var(--lh-tight); color: var(--ink); }
+  .areas { border-collapse: collapse; inline-size: 100%; }
+  .areas th, .areas td { text-align: left; padding: var(--s-4) var(--s-3) var(--s-4) 0; border-top: var(--hairline); font-weight: 400; vertical-align: middle; }
+  .areas thead th { font: 500 var(--fs-label) / 1 var(--font-text); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); border-top: 0; }
+  .areas tbody th { font-weight: 500; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--c); }
+  .dots i.p { background: transparent; border: 1.5px solid var(--st-pass); }
+  .dots i.e { background: transparent; border: 1.5px dashed var(--st-error); }
+  .num { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .flag { grid-column: 1 / -1; margin-top: var(--s-5); }
+
+  footer { margin-top: var(--section); padding-block: var(--s-7); border-top: var(--hairline); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../cloudsentry-demo.html"><img src="../branding/cloudsentry-mark.svg" alt="" width="24" height="24" />CloudSentry</a>
+    <p class="label">Design system · proposal for review</p>
+  </header>
+</div>
+
+<main>
+<!-- ── Hero specimen ──────────────────────────────────────────────── -->
+<section class="hero" style="padding-top: var(--s-10); margin-top: 0; border: 0" aria-labelledby="hero-spec">
+  <div class="wrap grid">
+    <p class="label hero-kicker">Calm clarity · read-only AWS posture for SMEs</p>
+    <h1 id="hero-spec">
+      <span class="line"><span>Know what’s</span></span>
+      <span class="line"><span><em>exposed</em> before</span></span>
+      <span class="line"><span>anyone else does.</span></span>
+    </h1>
+    <p class="hero-lead">Hero specimen: Instrument Serif at <code>--fs-hero</code>, lines revealing on <code>--ease-out-expo</code>. The shield outline draws itself once; on the page it will gently follow the cursor.</p>
+  </div>
+  <svg class="shield" viewBox="0 0 100 120" aria-hidden="true">
+    <path pathLength="1" d="M50 3 L93 18 V58 C93 86 74 106 50 117 C26 106 7 86 7 58 V18 Z" />
+    <path pathLength="1" d="M33 60 L45 72 L68 47" />
+  </svg>
+</section>
+
+<!-- ── Colour ─────────────────────────────────────────────────────── -->
+<section aria-labelledby="c-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">01 · Colour</p><h2 id="c-title">Paper, ink and one cobalt accent.</h2></div>
+    <p class="body">Warm off-white paper and near-black ink do almost all the work. Cobalt marks only what you can act on: links, focus, the primary button and the active filter. Severity colours are muted and always sit next to a word. Ratios are WCAG 2.1 contrast on <code>--paper</code>.</p>
+
+    <h3 class="label group">Surfaces and text</h3>
+    <div class="swatches">
+      <div class="sw"><span class="chip" style="background:var(--paper)"></span><b>Paper</b><code>--paper #FAFAF8</code><small>page</small></div>
+      <div class="sw"><span class="chip" style="background:var(--paper-sunk)"></span><b>Paper sunk</b><code>--paper-sunk #F2F1EC</code><small>drawer, table head</small></div>
+      <div class="sw"><span class="chip" style="background:var(--rule)"></span><b>Rule</b><code>--rule #E3E1DA</code><small>hairline divider</small></div>
+      <div class="sw"><span class="chip" style="background:var(--rule-strong)"></span><b>Rule strong</b><code>--rule-strong #8C897F</code><small>control border · 3.35:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--ink)"></span><b>Ink</b><code>--ink #141413</code><small>17.64:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--ink-2)"></span><b>Ink 2</b><code>--ink-2 #45443F</code><small>9.34:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--ink-3)"></span><b>Ink 3</b><code>--ink-3 #6B6963</code><small>5.25:1</small></div>
+    </div>
+
+    <h3 class="label group">The accent</h3>
+    <div class="swatches">
+      <div class="sw"><span class="chip" style="background:var(--accent)"></span><b>Cobalt</b><code>--accent #2B3FD1</code><small>7.35:1 · paper on it 7.35:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--accent-press)"></span><b>Cobalt pressed</b><code>--accent-press #1F2FA8</code><small>9.90:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--accent-wash)"></span><b>Cobalt wash</b><code>--accent-wash #E9EBFA</code><small>selected row only</small></div>
+    </div>
+
+    <h3 class="label group">Severity and status</h3>
+    <div class="swatches">
+      <div class="sw"><span class="chip" style="background:var(--sev-critical)"></span><b>Critical</b><code>#B23A2E brick</code><small>5.68:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--sev-high)"></span><b>High</b><code>#A4561A rust</code><small>5.12:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--sev-medium)"></span><b>Medium</b><code>#806A10 ochre</code><small>5.04:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--sev-low)"></span><b>Low</b><code>#4F6577 slate</code><small>5.81:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--st-pass)"></span><b>Pass</b><code>#2C7550 moss</code><small>5.33:1</small></div>
+      <div class="sw"><span class="chip" style="background:var(--st-error)"></span><b>Error</b><code>#6B6963 + dashed ring</code><small>5.25:1</small></div>
+    </div>
+    <div class="row" role="group" aria-label="Severity and status examples">
+      <span class="cs-sev" data-sev="Critical">Critical</span>
+      <span class="cs-sev" data-sev="High">High</span>
+      <span class="cs-sev" data-sev="Medium">Medium</span>
+      <span class="cs-sev" data-sev="Low">Low</span>
+      <span class="cs-status" data-status="PASS">Pass</span>
+      <span class="cs-status" data-status="FAIL">Fail</span>
+      <span class="cs-status" data-status="ERROR">Error</span>
+      <span class="cs-status" data-status="NOT_APPLICABLE">Not yet run</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Type ───────────────────────────────────────────────────────── -->
+<section aria-labelledby="t-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">02 · Type</p><h2 id="t-title">A serif that speaks, a sans that explains.</h2></div>
+    <p class="body">Instrument Serif for headlines only, at a large scale with tight leading. Inter for everything you read. Monospace only for real commands and code, from the system stack, so no third font is downloaded. Sizes are fluid: the three numbers are at 390, 1280 and 1920px wide.</p>
+
+    <div class="specimen"><p class="meta">--fs-hero<br>57 · 146 · 208px<br>Instrument Serif 400 / 0.92</p><p class="sample t-hero">Calm clarity</p></div>
+    <div class="specimen"><p class="meta">--fs-display<br>41 · 80 · 104px<br>Instrument Serif 400 / 1.0</p><p class="sample t-display">A breach can start with one <em>setting</em> left open.</p></div>
+    <div class="specimen"><p class="meta">--fs-score<br>96 · 196 · 256px<br>tabular figures</p><p class="sample t-score">34<span>/100</span></p></div>
+    <div class="specimen"><p class="meta">--fs-h3<br>24 · 33 · 36px<br>Instrument Serif 400 / 1.15</p><p class="sample t-h3">A root account with no MFA</p></div>
+    <div class="specimen"><p class="meta">--fs-lead<br>18 · 22 · 24px<br>Inter 400 / 1.35</p><p class="sample t-lead">CloudSentry reads your AWS settings and explains what it finds in plain language. It never changes a thing.</p></div>
+    <div class="specimen"><p class="meta">--fs-body<br>17px<br>Inter 400 / 1.6 · 60ch</p><p class="sample t-body">In AWS, Amazon secures the cloud itself. Everything you configure inside it is your responsibility: who can sign in, what’s public, which ports are open, and whether anything is being logged.</p></div>
+    <div class="specimen"><p class="meta">--fs-small<br>15px<br>Inter 400</p><p class="sample t-small">Framework mappings are technical indicators, not an audit.</p></div>
+    <div class="specimen"><p class="meta">--fs-label<br>12px · +0.08em<br>Inter 500 caps</p><p class="sample label">How it works · Step 02</p></div>
+    <div class="specimen"><p class="meta">--font-mono<br>system stack<br>real code only</p><pre class="sample t-code"><code>aws configure sso --profile cloudsentry</code></pre></div>
+  </div>
+</section>
+
+<!-- ── Space & grid ───────────────────────────────────────────────── -->
+<section aria-labelledby="s-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">03 · Space and grid</p><h2 id="s-title">Twelve columns, plenty of air.</h2></div>
+    <p class="body">A 4px base scale. Sections sit 80px apart on a phone, 138px at 1280 and 182px at 1920. Compositions are asymmetric: a label in the first three columns, the headline from column four, copy from column seven or nine. Hairlines separate; boxes don’t.</p>
+    <ul class="scale" aria-label="Spacing scale">
+      <li><span>--s-1</span><span>4</span><i style="--w:4px"></i></li>
+      <li><span>--s-2</span><span>8</span><i style="--w:8px"></i></li>
+      <li><span>--s-3</span><span>12</span><i style="--w:12px"></i></li>
+      <li><span>--s-4</span><span>16</span><i style="--w:16px"></i></li>
+      <li><span>--s-5</span><span>24</span><i style="--w:24px"></i></li>
+      <li><span>--s-6</span><span>32</span><i style="--w:32px"></i></li>
+      <li><span>--s-7</span><span>48</span><i style="--w:48px"></i></li>
+      <li><span>--s-8</span><span>64</span><i style="--w:64px"></i></li>
+      <li><span>--s-9</span><span>96</span><i style="--w:96px"></i></li>
+      <li><span>--s-10</span><span>128</span><i style="--w:128px"></i></li>
+      <li><span>--s-11</span><span>160</span><i style="--w:160px"></i></li>
+      <li><span>--s-12</span><span>224</span><i style="--w:224px"></i></li>
+      <li><span>--section</span><span>80–200</span><i style="--w:var(--section)"></i></li>
+    </ul>
+    <div class="gridshow" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+    <div class="compose">
+      <p class="label">Composition</p>
+      <h3 class="t-h3">Label at 1–2, headline at 3–8, note at 9–12.</h3>
+      <p>The rule above this row uses <code>--hairline-strong</code>, the one place a darker line marks the start of a group.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Components ─────────────────────────────────────────────────── -->
+<section aria-labelledby="k-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">04 · Controls</p><h2 id="k-title">Quiet until you need them.</h2></div>
+    <p class="body">One filled button per view. Everything else is a hairline control. Press Tab to see the focus ring: 2px cobalt, offset 3px, the same on every control.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="#k-title">Get started <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-quiet" href="#k-title">See a sample scan</a>
+      <a href="#k-title">Read the user guide</a>
+    </div>
+    <div class="row">
+      <div class="filter" role="group" aria-label="Filter by severity (example)">
+        <button type="button" aria-pressed="true">All</button>
+        <button type="button" aria-pressed="false"><span class="cs-sev" data-sev="Critical">Critical</span></button>
+        <button type="button" aria-pressed="false"><span class="cs-sev" data-sev="High">High</span></button>
+        <button type="button" aria-pressed="false"><span class="cs-sev" data-sev="Medium">Medium</span></button>
+        <button type="button" aria-pressed="false"><span class="cs-sev" data-sev="Low">Low</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Motion ─────────────────────────────────────────────────────── -->
+<section aria-labelledby="m-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">05 · Motion</p><h2 id="m-title">Slow in, settle softly.</h2></div>
+    <p class="body">Things arrive quickly and settle slowly; nothing bounces. Only transform and opacity animate, plus stroke drawing on the hero shield and the framework lines. With reduced motion on, every duration is 0 and nothing pins, scrubs or follows the cursor.</p>
+    <ul class="curves" id="curves" style="--run: 100%">
+      <li><div><b>Hero lines · 1200ms</b><code>--ease-out-expo</code></div><div class="track"><i style="--d:var(--dur-hero);--e:var(--ease-out-expo)"></i></div></li>
+      <li><div><b>Reveal · 900ms</b><code>--ease-out</code></div><div class="track"><i style="--d:var(--dur-reveal);--e:var(--ease-out)"></i></div></li>
+      <li><div><b>Drawer · 480ms</b><code>--ease-sheet</code></div><div class="track"><i style="--d:var(--dur-drawer);--e:var(--ease-sheet)"></i></div></li>
+      <li><div><b>State · 320ms</b><code>--ease-in-out</code></div><div class="track"><i style="--d:var(--dur-base);--e:var(--ease-in-out)"></i></div></li>
+      <li><div><b>Hover · 180ms</b><code>--ease-out</code></div><div class="track"><i style="--d:var(--dur-fast);--e:var(--ease-out)"></i></div></li>
+    </ul>
+    <p class="motion-note"><button class="btn btn-quiet" type="button" data-play>Play the curves</button></p>
+    <noscript><p class="body">Turn on JavaScript to play the curves.</p></noscript>
+  </div>
+</section>
+
+<!-- ── Proposal: replacing the beam map ───────────────────────────── -->
+<section aria-labelledby="p-title">
+  <div class="wrap grid">
+    <div class="sec-head"><p class="label">06 · Proposal</p><h2 id="p-title">Replacing the beam map.</h2></div>
+    <p class="body">One sentence, then one row per area, with one dot for each check result. Read it in five seconds: where the problems are and how bad. Selecting a row filters the findings table. Without JavaScript it’s a plain table. These counts are computed from the current sample data.</p>
+    <table class="areas">
+      <caption>15 problems in 19 resources. 6 checks passed and 1 couldn’t be read.</caption>
+      <thead><tr><th scope="col">Area</th><th scope="col">Results</th><th scope="col">Open</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">IAM</th><td><span class="dots" aria-hidden="true"><i style="--c:var(--sev-critical)"></i><i style="--c:var(--sev-high)"></i><i style="--c:var(--sev-high)"></i><i style="--c:var(--sev-medium)"></i><i style="--c:var(--sev-medium)"></i><i style="--c:var(--sev-low)"></i><i class="p"></i></span><span class="cs-sr-only">1 Critical, 2 High, 2 Medium, 1 Low, 1 passed</span></td><td class="num">6</td></tr>
+        <tr><th scope="row">Storage</th><td><span class="dots" aria-hidden="true"><i style="--c:var(--sev-critical)"></i><i style="--c:var(--sev-critical)"></i><i style="--c:var(--sev-medium)"></i><i style="--c:var(--sev-medium)"></i><i class="p"></i><i class="p"></i><i class="p"></i></span><span class="cs-sr-only">2 Critical, 2 Medium, 3 passed</span></td><td class="num">4</td></tr>
+        <tr><th scope="row">Network</th><td><span class="dots" aria-hidden="true"><i style="--c:var(--sev-high)"></i><i style="--c:var(--sev-medium)"></i><i style="--c:var(--sev-medium)"></i><i class="p"></i><i class="p"></i><i class="e"></i></span><span class="cs-sr-only">1 High, 2 Medium, 2 passed, 1 error</span></td><td class="num">3</td></tr>
+        <tr><th scope="row">Logging</th><td><span class="dots" aria-hidden="true"><i style="--c:var(--sev-high)"></i><i style="--c:var(--sev-low)"></i></span><span class="cs-sr-only">1 High, 1 Low</span></td><td class="num">2</td></tr>
+      </tbody>
+    </table>
+    <p class="label flag">Illustrative sample data · not a real scan</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><p class="label">Proposal only. The live page still uses branding/tokens.css. Fonts render in metric-matched fallbacks until Instrument Serif and Inter are added.</p></div>
+</footer>
+
+<script>
+  // Replays the easing demo. Does nothing when reduced motion is on.
+  (function () {
+    var list = document.getElementById("curves"), btn = document.querySelector("[data-play]");
+    if (!list || !btn) return;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    function measure() { list.style.setProperty("--run", list.querySelector(".track").clientWidth + "px"); }
+    btn.addEventListener("click", function () {
+      if (reduce.matches) return;
+      measure(); list.classList.remove("go"); void list.offsetWidth; list.classList.add("go");
+    });
+    document.querySelectorAll(".filter button").forEach(function (b, _, all) {
+      b.addEventListener("click", function () { all.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); }); });
+    });
+  })();
+</script>
+</body>
+</html>

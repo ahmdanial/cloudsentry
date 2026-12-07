@@ -1,0 +1,94 @@
+# Ground truth for the CloudSentry accuracy evaluation (docs/09-phase7-integration-and-testing.md).
+# Written from what seed.sh creates, BEFORE any scan, so results cannot influence it.
+#
+# match:    text that must appear in a result's resource ID or message. {name} is replaced
+#           from seeded-resources.txt; {account} with the account ID.
+# expected: FAIL or PASS.
+# tier:     seed.sh tier that creates the resource. Unseeded tiers are skipped.
+#
+# Not seedable, so not scored here (unit tests only): CS-IAM-007 and CS-IAM-009 FAIL cases need
+# credentials over 45/90 days old. Account-level checks in `manual` depend on the account's existing
+# state: confirm each by hand in the AWS console and record it in the evaluation.
+manual:
+  - {check: CS-IAM-001, verify: "IAM dashboard: root user access keys"}
+  - {check: CS-IAM-002, verify: "IAM dashboard: root user MFA"}
+  - {check: CS-IAM-003, verify: "IAM credential report: root last used"}
+  - {check: CS-S3-001, verify: "S3 console: Block Public Access settings for this account"}
+  - {check: CS-EBS-001, verify: "EC2 console: Settings, EBS encryption"}
+  - {check: CS-LOG-001, verify: "CloudTrail console: trails, when --trail was not used"}
+  # Not seeded: a customer managed key costs money and cannot be deleted for at least 7 days.
+  - {check: CS-KMS-001, verify: "KMS console: customer managed keys, Key rotation tab"}
+
+expectations:
+  # ── S3: base ──
+  - {check: CS-S3-002, match: "cloudsentry-test-bad-{account}", expected: FAIL, tier: base}
+  - {check: CS-S3-002, match: "cloudsentry-test-good-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-003, match: "cloudsentry-test-bad-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-003, match: "cloudsentry-test-good-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-004, match: "cloudsentry-test-bad-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-004, match: "cloudsentry-test-good-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-005, match: "cloudsentry-test-bad-{account}", expected: FAIL, tier: base}
+  - {check: CS-S3-005, match: "cloudsentry-test-good-{account}", expected: PASS, tier: base}
+  - {check: CS-S3-007, match: "cloudsentry-test-bad-{account}", expected: FAIL, tier: base}
+  - {check: CS-S3-007, match: "cloudsentry-test-good-{account}", expected: PASS, tier: base}
+
+  # ── Security groups: base ──
+  - {check: CS-NET-001, match: "cloudsentry-test-ssh-open", expected: FAIL, tier: base}
+  - {check: CS-NET-001, match: "cloudsentry-test-all-open", expected: FAIL, tier: base}
+  - {check: CS-NET-001, match: "cloudsentry-test-rdp-ipv6", expected: PASS, tier: base}
+  - {check: CS-NET-001, match: "cloudsentry-test-mysql-open", expected: PASS, tier: base}
+  - {check: CS-NET-001, match: "cloudsentry-test-https-private", expected: PASS, tier: base}
+  - {check: CS-NET-002, match: "cloudsentry-test-rdp-ipv6", expected: FAIL, tier: base}
+  - {check: CS-NET-002, match: "cloudsentry-test-ssh-open", expected: PASS, tier: base}
+  - {check: CS-NET-002, match: "cloudsentry-test-https-private", expected: PASS, tier: base}
+  - {check: CS-NET-005, match: "cloudsentry-test-all-open", expected: FAIL, tier: base}
+  - {check: CS-NET-005, match: "cloudsentry-test-ssh-open", expected: PASS, tier: base}
+  - {check: CS-NET-005, match: "cloudsentry-test-https-private", expected: PASS, tier: base}
+  - {check: CS-NET-006, match: "cloudsentry-test-mysql-open", expected: FAIL, tier: base}
+  - {check: CS-NET-006, match: "cloudsentry-test-all-open", expected: FAIL, tier: base}
+  - {check: CS-NET-006, match: "cloudsentry-test-ssh-open", expected: PASS, tier: base}
+  - {check: CS-NET-006, match: "cloudsentry-test-https-private", expected: PASS, tier: base}
+
+  # ── VPCs and network ACLs: base ──
+  - {check: CS-NET-003, match: "{nacl_open}", expected: FAIL, tier: base}
+  - {check: CS-NET-003, match: "{nacl_closed}", expected: PASS, tier: base}
+  - {check: CS-NET-003, match: "{nacl_ordered}", expected: PASS, tier: base}
+  - {check: CS-NET-004, match: "{vpc_noflow}", expected: FAIL, tier: base}
+  - {check: CS-NET-008, match: "{vpc_noflow}", expected: FAIL, tier: base}
+  - {check: CS-NET-008, match: "{vpc_flow}", expected: PASS, tier: base}
+
+  # ── IAM: base ──
+  - {check: CS-IAM-004, match: "{account}", expected: FAIL, tier: base, when: {password_policy: seeded}}
+  - {check: CS-IAM-005, match: "{account}", expected: FAIL, tier: base, when: {password_policy: seeded}}
+  - {check: CS-IAM-006, match: "cloudsentry-test-console", expected: FAIL, tier: base}
+  - {check: CS-IAM-007, match: "cloudsentry-test-clean", expected: PASS, tier: base}
+  - {check: CS-IAM-008, match: "cloudsentry-test-user", expected: FAIL, tier: base}
+  - {check: CS-IAM-008, match: "cloudsentry-test-clean", expected: PASS, tier: base}
+  - {check: CS-IAM-009, match: "cloudsentry-test-clean", expected: PASS, tier: base}
+  - {check: CS-IAM-010, match: "cloudsentry-test-user", expected: FAIL, tier: base}
+  - {check: CS-IAM-010, match: "cloudsentry-test-clean", expected: PASS, tier: base}
+  - {check: CS-IAM-011, match: "cloudsentry-test-full-admin", expected: FAIL, tier: base}
+  - {check: CS-IAM-011, match: "cloudsentry-test-scoped", expected: PASS, tier: base}
+
+  # ── Public buckets: --public ──
+  - {check: CS-S3-002, match: "cloudsentry-test-public-acl-{account}", expected: FAIL, tier: public}
+  - {check: CS-S3-003, match: "cloudsentry-test-public-acl-{account}", expected: FAIL, tier: public}
+  - {check: CS-S3-004, match: "cloudsentry-test-public-acl-{account}", expected: PASS, tier: public}
+  - {check: CS-S3-003, match: "cloudsentry-test-public-policy-{account}", expected: PASS, tier: public}
+  - {check: CS-S3-004, match: "cloudsentry-test-public-policy-{account}", expected: FAIL, tier: public}
+
+  # ── CloudTrail: --trail ──
+  - {check: CS-LOG-001, match: "{account}", expected: PASS, tier: trail}
+  - {check: CS-LOG-002, match: "cloudsentry-test-trail-validated", expected: PASS, tier: trail}
+  - {check: CS-LOG-002, match: "trail/cloudsentry-test-trail", exact_suffix: true, expected: FAIL, tier: trail}
+  # seed.sh creates both trails without a KMS key (SSE-S3 only).
+  - {check: CS-LOG-004, match: "cloudsentry-test-trail-validated", expected: FAIL, tier: trail}
+  - {check: CS-LOG-004, match: "trail/cloudsentry-test-trail", exact_suffix: true, expected: FAIL, tier: trail}
+
+  # ── EC2 and RDS: --compute ──
+  - {check: CS-NET-007, match: "{instance_imdsv1}", expected: FAIL, tier: compute}
+  - {check: CS-NET-007, match: "{instance_imdsv2}", expected: PASS, tier: compute}
+  - {check: CS-RDS-001, match: "cloudsentry-test-db-exposed", expected: FAIL, tier: compute}
+  - {check: CS-RDS-001, match: "cloudsentry-test-db-private", expected: PASS, tier: compute}
+  - {check: CS-RDS-002, match: "cloudsentry-test-db-exposed", expected: FAIL, tier: compute}
+  - {check: CS-RDS-002, match: "cloudsentry-test-db-private", expected: PASS, tier: compute}
