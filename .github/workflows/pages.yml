@@ -1,19 +1,10 @@
-# Publishes the demo page to GitHub Pages.
+# Publishes the demo page to GitHub Pages, only when run by hand:
+# Actions tab → "Deploy demo page" → "Run workflow".
 # It builds site/ with scripts/build-demo-site.sh (the same script used locally)
 # and deploys it. One-time setup: Settings → Pages → Source: "GitHub Actions".
 name: Deploy demo page
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - cloudsentry-demo.html
-      - cloudsentry-demo-assets/**
-      - branding/**
-      - docs/**
-      - README.md
-      - scripts/build-demo-site.sh
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
