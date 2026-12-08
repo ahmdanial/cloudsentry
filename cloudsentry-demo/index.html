@@ -7,12 +7,12 @@
 <meta name="description" content="CloudSentry is a self-hosted, read-only AWS security posture tool for small and medium enterprises. 32 checks across IAM, storage, network, logging and encryption, mapped to CIS, NIST CSF and ISO/IEC 27001 controls, with plain-language fixes." />
 <meta name="theme-color" content="#fafaf8" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" type="image/svg+xml" href="branding/cloudsentry-mark.svg" />
-<link rel="preload" href="branding/fonts/instrument-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="branding/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="branding/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="cloudsentry-demo-assets/demo-tokens.css" />
-<link rel="stylesheet" href="cloudsentry-demo-assets/demo.css" />
+<link rel="icon" type="image/svg+xml" href="../cloudsentry/branding/cloudsentry-mark.svg" />
+<link rel="preload" href="../cloudsentry/branding/fonts/instrument-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../cloudsentry/branding/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../cloudsentry/branding/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/demo-tokens.css" />
+<link rel="stylesheet" href="assets/demo.css" />
 <script>
   // Before first paint. "js": scripts run, so enhanced layouts may apply.
   // "motion": the visitor hasn't asked for reduced motion, so the hero may animate.
@@ -35,7 +35,7 @@
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
     <a class="brand" href="#top">
-      <img class="brand-logo" src="branding/cloudsentry-logo-light.svg" alt="CloudSentry" width="180" height="40" />
+      <img class="brand-logo" src="../cloudsentry/branding/cloudsentry-logo-light.svg" alt="CloudSentry" width="180" height="40" />
       <span class="cs-sr-only">, back to top</span>
     </a>
     <nav class="nav-nav" aria-label="Sections">
@@ -45,7 +45,8 @@
         <li><a href="#sample">Sample scan</a></li>
         <li><a href="#frameworks">Frameworks</a></li>
         <li><a href="#faq">FAQ</a></li>
-        <li><a href="docs/README.md">Docs</a></li>
+        <li><a href="../docs/README.md">Docs</a></li>
+        <li><a href="https://github.com/ahmdanial/cloudsentry">GitHub</a></li>
       </ul>
     </nav>
     <a class="btn btn-quiet btn-sm nav-cta" href="#start">Get started</a>
@@ -346,7 +347,7 @@ AccountMFAEnabled: 0</code></pre></div>
     <div class="band-side">
       <div class="band-cta">
         <a class="btn btn-primary" href="#start">Get started <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn btn-quiet btn-ghost" href="docs/user-guide.md">Read the user guide</a>
+        <a class="btn btn-quiet btn-ghost" href="https://github.com/ahmdanial/cloudsentry">View on GitHub</a>
       </div>
       <p>Self-hosted and read-only. Results stay on your computer.</p>
     </div>
@@ -396,15 +397,17 @@ AccountMFAEnabled: 0</code></pre></div>
     <div class="run" id="run">
       <h3 class="label">Run it locally</h3>
       <ol class="run-steps">
+        <li><p>Get the code from <a href="https://github.com/ahmdanial/cloudsentry">GitHub</a>.</p><pre><code>git clone https://github.com/ahmdanial/cloudsentry.git
+cd cloudsentry</code></pre></li>
         <li><p>Create a read-only AWS profile with <code>SecurityAudit</code> and <code>ViewOnlyAccess</code>.</p><pre><code>aws configure sso --profile cloudsentry</code></pre></li>
-        <li><p>Start the API from <code>backend/</code>.</p><pre><code>python -m venv .venv
+        <li><p>Start the API from <code>cloudsentry/backend/</code>.</p><pre><code>python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e .
 .venv\Scripts\python.exe -m cloudsentry</code></pre></li>
-        <li><p>Start the dashboard from <code>cloudsentry-sme/</code>.</p><pre><code>npm install
+        <li><p>Start the dashboard from <code>cloudsentry/cloudsentry-sme/</code>.</p><pre><code>npm install
 npm run dev</code></pre></li>
         <li><p>Open <code>http://127.0.0.1:5173</code>, pick your profile and regions, and scan.</p></li>
       </ol>
-      <p class="small run-more">Full walkthrough in the <a href="docs/user-guide.md">user guide</a>. No sign-up, no subscription; results stay on your computer (SQLite by default).</p>
+      <p class="small run-more">Source code on <a href="https://github.com/ahmdanial/cloudsentry">github.com/ahmdanial/cloudsentry</a>. Full walkthrough in the <a href="../docs/user-guide.md">user guide</a>. No sign-up, no subscription; results stay on your computer (SQLite by default).</p>
     </div>
 
     <div class="status-wrap">
@@ -470,11 +473,12 @@ npm run dev</code></pre></li>
     <nav class="footer-links" aria-label="Documentation">
       <h3 class="label">Documentation</h3>
       <ul>
-        <li><a href="README.md">Project README</a></li>
-        <li><a href="docs/README.md">Docs index</a></li>
-        <li><a href="docs/user-guide.md">User guide</a></li>
-        <li><a href="docs/02-check-catalogue.md">Check catalogue</a></li>
-        <li><a href="docs/10-final-evaluation.md#7-limitations">Limitations</a></li>
+        <li><a href="https://github.com/ahmdanial/cloudsentry">Source code on GitHub</a></li>
+        <li><a href="../README.md">Project README</a></li>
+        <li><a href="../docs/README.md">Docs index</a></li>
+        <li><a href="../docs/user-guide.md">User guide</a></li>
+        <li><a href="../docs/02-check-catalogue.md">Check catalogue</a></li>
+        <li><a href="../docs/10-final-evaluation.md#7-limitations">Limitations</a></li>
       </ul>
     </nav>
     <div class="footer-note">
@@ -498,9 +502,9 @@ npm run dev</code></pre></li>
   </div>
 </dialog>
 
-<script src="cloudsentry-demo-assets/gsap.min.js" defer></script>
-<script src="cloudsentry-demo-assets/ScrollTrigger.min.js" defer></script>
-<script src="cloudsentry-demo-assets/lenis.min.js" defer></script>
-<script src="cloudsentry-demo-assets/demo.js" defer></script>
+<script src="assets/gsap.min.js" defer></script>
+<script src="assets/ScrollTrigger.min.js" defer></script>
+<script src="assets/lenis.min.js" defer></script>
+<script src="assets/demo.js" defer></script>
 </body>
 </html>

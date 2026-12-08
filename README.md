@@ -27,7 +27,7 @@ CloudSentry is a self-hosted tool that scans an AWS account using read-only acce
 ## Quick start
 
 ```bash
-cd backend
+cd cloudsentry/backend
 ```
 
 ```bash
@@ -45,7 +45,7 @@ py -3.13 -m venv .venv
 In a second terminal:
 
 ```bash
-cd cloudsentry-sme
+cd cloudsentry/cloudsentry-sme
 ```
 
 ```bash
@@ -65,7 +65,7 @@ Demo mode runs CloudSentry against **four simulated AWS accounts** (emulated in-
 Start the backend in demo mode, then start the frontend as usual:
 
 ```bash
-cd backend
+cd cloudsentry/backend
 ```
 
 ```bash
@@ -85,19 +85,21 @@ On the Connect page, pick one of these profiles and the region `us-east-1`:
 | `demo-accounting-firm` | Accounting firm | 0 failed: every check passes. Posture 100 |
 | `demo-tech-startup` | Tech startup | 3 failed (2 High, 1 Medium): user without MFA, RDP open, KMS rotation off. Posture 92.9 |
 
-Demo data lives in a new temporary folder and starts fresh every time. The `[dev]` install already includes what demo mode needs. The same four accounts are checked by `tests/integration/test_multi_account.py`.
+Demo data lives in a new temporary folder and starts fresh every time. The `[dev]` install already includes what demo mode needs. The same four accounts are checked by `cloudsentry/backend/tests/integration/test_multi_account.py`.
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `backend/cloudsentry/` | API, collectors, checks, catalogue, risk rules, reports, evaluation tools |
-| `backend/tests/` | Automated test suite |
-| `cloudsentry-sme/` | React dashboard |
-| `cloudsentry-demo.html` | Standalone project landing page; its sample dashboard is illustrative, not real scan data. It opens from disk with no build step, but needs `cloudsentry-demo-assets/` (local GSAP, Lenis, page scripts and the generated `catalogue.js`) and `branding/` (tokens and fonts) beside it. After changing `checks.yaml` or `frameworks.yaml`, run `backend\.venv\Scripts\python.exe scripts\build_demo_catalogue.py`. |
-| `branding/` | Logo files, `tokens.css` (the colour, type, spacing and motion tokens shared by the demo page and the dashboard) and the self-hosted OFL fonts, Bricolage Grotesque and Martian Mono |
-| `scripts/sandbox/` | Seed and teardown scripts, and the ground truth for evaluation |
-| `docs/` | Requirements, design, phase reports, evaluation, user guide, technical audit ([11](docs/11-technical-audit.md)) |
+| `cloudsentry/` | **The tool itself** |
+| `cloudsentry/backend/` | API, collectors, checks, catalogue, risk rules, reports, evaluation tools, and the automated test suite (`tests/`) |
+| `cloudsentry/cloudsentry-sme/` | React dashboard |
+| `cloudsentry/branding/` | Logo files, `tokens.css` (the colour, type, spacing and motion tokens shared by the dashboard, the demo page and the videos) and the self-hosted OFL fonts |
+| `cloudsentry/scripts/sandbox/` | Seed and teardown scripts, and the ground truth for evaluation |
+| `cloudsentry-demo/` | **Standalone project landing page** (`index.html`). Its sample dashboard is illustrative, not real scan data. It opens from disk with no build step; it uses `assets/` (local GSAP, Lenis, page scripts and the generated `catalogue.js`) and `../cloudsentry/branding/`. |
+| `cloudsentry-demo/scripts/` | `build_demo_catalogue.py` and `prerender.js` (run both after changing `checks.yaml` or `frameworks.yaml`), and `build-demo-site.sh`, which builds `cloudsentry-demo/site/` for GitHub Pages |
+| `docs/` | Requirements, design, phase reports, evaluation, user guide, technical audit ([11](docs/11-technical-audit.md)), figures and results. `docs/report/` holds the FYP2 report and slides (kept locally, not committed). |
+| `video/` | `storyboard/` (storyboard film), `ad/` (promo ad), `demo-film/` (product demo film) |
 
 ## Project status
 

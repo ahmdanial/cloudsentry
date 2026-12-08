@@ -19,19 +19,20 @@ htmlcov/
 reports_out/
 
 # Sandbox test environment and tool output (contains resource and account IDs)
-scripts/sandbox/seeded-resources.txt
-prowler/prowler-output/
+cloudsentry/scripts/sandbox/seeded-resources.txt
+prowler-output/
 
 # Frontend
 node_modules/
 dist/
-# Built by scripts/build-demo-site.sh; the Pages workflow rebuilds it.
-site/
+# Built by cloudsentry-demo/scripts/build-demo-site.sh; the Pages workflow rebuilds it.
+cloudsentry-demo/site/
 
 # Python packaging metadata
 *.egg-info/
 
-# FYP report and slides: kept locally, not published
+# FYP report and slides (docs/report/): kept locally, not published
+docs/report/
 *.docx
 *.pptx
 ~$*

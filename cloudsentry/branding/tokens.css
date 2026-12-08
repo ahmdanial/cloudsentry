@@ -1,7 +1,7 @@
 /* CloudSentry design tokens: "Survey Instrument".
  *
  * The one source of colour, type, spacing, radius and motion for both front ends:
- *   - cloudsentry-demo.html links this file directly (it must open from disk);
+ *   - cloudsentry-demo/index.html links its fonts directly (it must open from disk);
  *   - cloudsentry-sme imports it from src/main.jsx.
  * Fonts are self-hosted OFL files in ./fonts (licences alongside).
  *

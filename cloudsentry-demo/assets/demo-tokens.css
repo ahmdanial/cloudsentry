@@ -1,8 +1,8 @@
 /* CloudSentry demo page: design tokens, "Calm clarity".
  *
- * Demo-only for now. branding/tokens.css stays the shared "Survey Instrument"
- * system used by the React dashboard (cloudsentry-sme/src/main.jsx) until a
- * decision is made to merge. Nothing outside cloudsentry-demo-assets/ loads this file.
+ * Demo-only for now. cloudsentry/branding/tokens.css stays the shared "Survey Instrument"
+ * system used by the React dashboard (cloudsentry/cloudsentry-sme/src/main.jsx) until a
+ * decision is made to merge. Nothing outside cloudsentry-demo/ loads this file.
  *
  * Principles
  *   - Light first. Warm paper, near-black ink, ONE accent (cobalt), used for
@@ -22,7 +22,7 @@
  */
 
 /* ── Fonts ─────────────────────────────────────────────────────────────────
- * Self-hosted OFL 1.1 files in branding/fonts/ (licences alongside), latin
+ * Self-hosted OFL 1.1 files in cloudsentry/branding/fonts/ (licences alongside), latin
  * subset, from the Fontsource builds of the upstream projects.
  *   Instrument Serif: display headlines only. 400 roman + 400 italic.
  *   Inter (variable):  everything else.
@@ -30,17 +30,17 @@
  */
 @font-face {
   font-family: "Instrument Serif";
-  src: url("../branding/fonts/instrument-serif-latin-400.woff2") format("woff2");
+  src: url("../../cloudsentry/branding/fonts/instrument-serif-latin-400.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Instrument Serif";
-  src: url("../branding/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+  src: url("../../cloudsentry/branding/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
   font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
   font-family: "Inter";
-  src: url("../branding/fonts/inter-latin-wght.woff2") format("woff2");
+  src: url("../../cloudsentry/branding/fonts/inter-latin-wght.woff2") format("woff2");
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
 /* Metric-matched fallbacks so the swap does not shift layout. Measured in

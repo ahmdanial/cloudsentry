@@ -3,7 +3,7 @@
   python -m cloudsentry.evaluation accuracy --scan-id 3 --environment aws --tiers base,public
   python -m cloudsentry.evaluation timing --account-id 1
   python -m cloudsentry.evaluation prowler --scan-id 3 --environment aws --prowler-csv output.csv
-  python -m cloudsentry.evaluation mapping-sheet --out ../docs/results/mapping-review.csv
+  python -m cloudsentry.evaluation mapping-sheet --out ../../docs/results/mapping-review.csv
 """
 
 from __future__ import annotations

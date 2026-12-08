@@ -1,25 +1,26 @@
-// Prerenders the data-driven parts of cloudsentry-demo.html as static HTML,
+// Prerenders the data-driven parts of cloudsentry-demo/index.html as static HTML,
 // so they work without JavaScript and cause no layout shift when scripts load.
 //
-//   node cloudsentry-demo-assets/prerender.js
+//   node cloudsentry-demo/scripts/prerender.js
 //
-// Reads catalogue.js (generated from backend/cloudsentry/catalogue/ by
-// scripts/build_demo_catalogue.py) and sample-scan.js (illustrative sample),
+// Reads assets/catalogue.js (generated from cloudsentry/backend/cloudsentry/catalogue/ by
+// cloudsentry-demo/scripts/build_demo_catalogue.py) and sample-scan.js (illustrative sample),
 // and rewrites the blocks between <!-- prerender:NAME --> and
-// <!-- /prerender:NAME --> in cloudsentry-demo.html. Run it after
+// <!-- /prerender:NAME --> in index.html. Run it after
 // build_demo_catalogue.py, or after editing sample-scan.js.
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const ROOT = path.resolve(__dirname, "..");
-const PAGE = path.join(ROOT, "cloudsentry-demo.html");
+const DEMO = path.resolve(__dirname, "..");
+const ASSETS = path.join(DEMO, "assets");
+const PAGE = path.join(DEMO, "index.html");
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 for (const f of ["catalogue.js", "sample-scan.js"]) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), sandbox, { filename: f });
+  vm.runInContext(fs.readFileSync(path.join(ASSETS, f), "utf8"), sandbox, { filename: f });
 }
 const CAT = sandbox.window.CS_CATALOGUE;
 const S = sandbox.window.CS_SAMPLE;

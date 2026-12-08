@@ -1,5 +1,5 @@
 /* CloudSentry landing page, "Calm clarity".
- * Tokens: cloudsentry-demo-assets/demo-tokens.css. Every value below comes from there.
+ * Tokens: cloudsentry-demo/assets/demo-tokens.css. Every value below comes from there.
  *
  * Layers of enhancement, all opt-in from the default static layout:
  *   html.js      scripts are running: filters, drawer, menu, trace lines.
@@ -96,7 +96,7 @@ html.lenis, html.lenis body { height: auto; }
 .nav-inner { display: flex; align-items: center; gap: var(--s-6); min-block-size: 64px; }
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
 .brand:hover { color: var(--ink); }
-.brand-logo { inline-size: auto; block-size: 40px; }  /* branding/cloudsentry-logo-light.svg, used as supplied */
+.brand-logo { inline-size: auto; block-size: 40px; }  /* cloudsentry/branding/cloudsentry-logo-light.svg, used as supplied */
 @media (max-width: 767px) { .brand-logo { block-size: 34px; } }
 .nav-nav { margin-inline-start: auto; }
 .nav-links { display: flex; gap: var(--s-6); }
