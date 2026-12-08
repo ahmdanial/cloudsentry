@@ -1,5 +1,5 @@
 # Publishes the demo page to GitHub Pages.
-# It builds site/ with scripts/build-demo-site.sh (the same script used locally)
+# It builds cloudsentry-demo/site/ with cloudsentry-demo/scripts/build-demo-site.sh (the same script used locally)
 # and deploys it. One-time setup: Settings → Pages → Source: "GitHub Actions".
 name: Deploy demo page
 
@@ -7,12 +7,10 @@ on:
   push:
     branches: [main]
     paths:
-      - cloudsentry-demo.html
-      - cloudsentry-demo-assets/**
-      - branding/**
+      - cloudsentry-demo/**
+      - cloudsentry/branding/**
       - docs/**
       - README.md
-      - scripts/build-demo-site.sh
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -31,10 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build site/
-        run: bash scripts/build-demo-site.sh
+        run: bash cloudsentry-demo/scripts/build-demo-site.sh
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: cloudsentry-demo/site
 
   deploy:
     needs: build
