@@ -1,0 +1,27 @@
+# Credentials and secrets: never commit
+*accessKeys*.csv
+*credentials*.csv
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# CloudSentry runtime data
+*.sqlite3
+*.db
+reports_out/
+
+# Frontend
+node_modules/
+dist/
+
+# Local tool settings
+.claude/

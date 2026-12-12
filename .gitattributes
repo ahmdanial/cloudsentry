@@ -1,0 +1,16 @@
+# Store text with LF line endings; never touch binary files.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.ico binary
+
+# Kept in the repository, left out of the "Download ZIP" and Release archives
+# that clients download. A git clone still gets everything.
+backend/tests/                    export-ignore
+cloudsentry-sme/eslint.config.js  export-ignore
+.github/                          export-ignore
+.gitignore                        export-ignore
+cloudsentry-sme/.gitignore        export-ignore
+.gitattributes                    export-ignore

@@ -1,0 +1,755 @@
+# CloudSentry check catalogue (source of truth for check metadata).
+# Only implemented checks are listed; the engine refuses to start if a check is
+# registered in code without an entry here, or vice versa.
+# Planned checks are documented in docs/02-check-catalogue.md.
+version: "0.3.0"
+
+checks:
+  # ── IAM ────────────────────────────────────────────────────────────────────
+  - id: CS-IAM-001
+    title: Root account has active access keys
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::::Account
+    severity: Critical
+    description: The AWS account root user has one or more access keys.
+    rationale: >
+      Root access keys grant unrestricted, programmatic access to every resource and billing
+      setting in the account and cannot be limited by IAM policies. If leaked, the whole
+      account is compromised.
+    remediation:
+      text: >
+        Sign in as the root user, open "Security credentials", and delete every access key.
+        Use IAM roles or IAM Identity Center users with least-privilege permissions for
+        programmatic access instead.
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user_manage_delete-key.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.4", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.2"}
+      - {framework: ISO27001_2022, control: "5.17"}
+
+  - id: CS-IAM-002
+    title: Root account MFA not enabled
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::::Account
+    severity: Critical
+    description: Multi-factor authentication is not enabled for the AWS account root user.
+    rationale: >
+      Without MFA a stolen or guessed root password gives full control of the account.
+    remediation:
+      text: >
+        Sign in as the root user, open "Security credentials", choose "Assign MFA device" and
+        register a hardware key, passkey or authenticator app. Store recovery details securely.
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-virt-mfa-for-root.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.5", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-03}
+      - {framework: ISO27001_2022, control: "8.5"}
+      - {framework: ISO27001_2022, control: "8.2"}
+
+  - id: CS-IAM-006
+    title: Console user without MFA
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::User
+    severity: High
+    description: An IAM user with a console password does not have an active MFA device.
+    rationale: >
+      Password-only console access is vulnerable to phishing, credential stuffing and password
+      reuse. MFA blocks most of these attacks.
+    remediation:
+      text: >
+        In the IAM console open the user, choose "Security credentials" → "Assign MFA device".
+        Consider an IAM policy that denies actions unless aws:MultiFactorAuthPresent is true,
+        or move users to IAM Identity Center with MFA enforced.
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.10", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-03}
+      - {framework: ISO27001_2022, control: "8.5"}
+
+  # ── Storage ────────────────────────────────────────────────────────────────
+  - id: CS-S3-001
+    title: Account-level S3 Block Public Access not fully enabled
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::::Account
+    severity: High
+    description: One or more of the four account-level S3 Block Public Access settings is disabled.
+    rationale: >
+      Account-level Block Public Access is a safety net that prevents any bucket in the account
+      from being made public by an ACL or bucket policy, including by mistake.
+    remediation:
+      text: >
+        In the S3 console choose "Block Public Access settings for this account" and enable all
+        four settings. First confirm that no bucket intentionally serves public content (use
+        CloudFront with Origin Access Control for public websites instead).
+      cli: >
+        aws s3control put-public-access-block --account-id <ACCOUNT_ID>
+        --public-access-block-configuration
+        BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/configuring-block-public-access-account.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.1.4", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.3"}
+      - {framework: ISO27001_2022, control: "5.23"}
+
+  - id: CS-S3-002
+    title: Bucket-level Block Public Access not fully enabled
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::S3::Bucket
+    severity: Medium
+    description: One or more of the four bucket-level S3 Block Public Access settings is disabled.
+    rationale: >
+      Bucket-level Block Public Access prevents this bucket from being exposed through ACLs or
+      bucket policies even if account-level settings change.
+    remediation:
+      text: >
+        Open the bucket in the S3 console, choose "Permissions" → "Block public access" → "Edit",
+        and enable all four settings.
+      cli: >
+        aws s3api put-public-access-block --bucket <BUCKET>
+        --public-access-block-configuration
+        BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/configuring-block-public-access-bucket.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.1.4", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: ISO27001_2022, control: "8.3"}
+
+  - id: CS-S3-003
+    title: Bucket ACL grants public access
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::S3::Bucket
+    severity: Critical
+    description: The bucket ACL grants permissions to "AllUsers" (anyone) or "AuthenticatedUsers" (any AWS account).
+    rationale: >
+      Public ACL grants allow anyone on the internet, or any AWS customer, to list, read or
+      write data in the bucket depending on the permission granted.
+    remediation:
+      text: >
+        Remove the public grants and disable ACLs by setting Object Ownership to "Bucket owner
+        enforced". Then enable Block Public Access on the bucket.
+      cli: >
+        aws s3api put-bucket-ownership-controls --bucket <BUCKET>
+        --ownership-controls "Rules=[{ObjectOwnership=BucketOwnerEnforced}]"
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html
+    mappings:
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.3"}
+      - {framework: ISO27001_2022, control: "5.15"}
+
+  - id: CS-S3-004
+    title: Bucket policy grants public access
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::S3::Bucket
+    severity: Critical
+    description: AWS evaluates the bucket policy as public (it grants access to any principal without restrictive conditions).
+    rationale: >
+      A public bucket policy exposes bucket contents to anyone on the internet and is a common
+      cause of large-scale data leaks.
+    remediation:
+      text: >
+        Review the bucket policy and remove statements with "Principal": "*" that lack
+        restrictive conditions (for example aws:SourceVpce or aws:PrincipalOrgID). For public
+        websites, serve content through CloudFront with Origin Access Control.
+      cli: >
+        aws s3api get-bucket-policy --bucket <BUCKET> --query Policy --output text
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html#access-control-block-public-access-policy-status
+    mappings:
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.3"}
+      - {framework: ISO27001_2022, control: "5.15"}
+
+  - id: CS-S3-005
+    title: Bucket policy does not deny insecure (HTTP) transport
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::S3::Bucket
+    severity: Medium
+    description: The bucket policy has no Deny statement for requests where aws:SecureTransport is false.
+    rationale: >
+      Without this statement, clients can access the bucket over unencrypted HTTP, exposing data
+      in transit to interception.
+    remediation:
+      text: >
+        Add a statement to the bucket policy: Effect "Deny", Principal "*", Action "s3:*",
+        Resource the bucket ARN and "<bucket ARN>/*", Condition {"Bool": {"aws:SecureTransport": "false"}}.
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.1.1", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-02}
+      - {framework: ISO27001_2022, control: "8.24"}
+
+  - id: CS-EBS-001
+    title: EBS default encryption disabled
+    category: Storage
+    service: ec2
+    scope: regional
+    resource_type: AWS::::Account
+    severity: Medium
+    description: New EBS volumes in this region are not encrypted by default.
+    rationale: >
+      Default encryption ensures every new volume and snapshot is encrypted at rest without
+      relying on each engineer to remember the setting.
+    remediation:
+      text: >
+        In the EC2 console for this region open "Settings" → "EBS encryption" and enable
+        "Always encrypt new EBS volumes". Existing unencrypted volumes must be migrated via an
+        encrypted snapshot copy.
+      cli: aws ec2 enable-ebs-encryption-by-default --region <REGION>
+    references:
+      - https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.2.1", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: ISO27001_2022, control: "8.24"}
+
+  # ── Network ────────────────────────────────────────────────────────────────
+  - id: CS-NET-001
+    title: Security group allows 0.0.0.0/0 to administration ports
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::SecurityGroup
+    severity: High
+    description: An inbound rule allows any IPv4 address to reach TCP port 22 (SSH) or 3389 (RDP).
+    rationale: >
+      Internet-exposed SSH and RDP are continuously scanned and brute-forced and are a common
+      initial access vector.
+    remediation:
+      text: >
+        Remove the rule, or restrict the source to specific trusted IP ranges. Prefer AWS
+        Systems Manager Session Manager or EC2 Instance Connect Endpoint, which need no open
+        inbound ports.
+      cli: aws ec2 revoke-security-group-ingress --group-id <SG_ID> --protocol tcp --port 22 --cidr 0.0.0.0/0
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+      - https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "5.2", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+      - {framework: ISO27001_2022, control: "8.22"}
+
+  - id: CS-NET-002
+    title: Security group allows ::/0 to administration ports
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::SecurityGroup
+    severity: High
+    description: An inbound rule allows any IPv6 address to reach TCP port 22 (SSH) or 3389 (RDP).
+    rationale: >
+      IPv6 exposure is frequently overlooked when IPv4 rules are tightened, leaving the same
+      administration ports reachable from the internet.
+    remediation:
+      text: >
+        Remove the IPv6 rule, or restrict it to specific trusted ranges. Prefer Session Manager
+        or EC2 Instance Connect Endpoint.
+      cli: >
+        aws ec2 revoke-security-group-ingress --group-id <SG_ID>
+        --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,Ipv6Ranges=[{CidrIpv6=::/0}]"
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "5.3", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+      - {framework: ISO27001_2022, control: "8.22"}
+
+  - id: CS-NET-004
+    title: Default security group permits traffic
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::SecurityGroup
+    severity: Medium
+    description: The VPC's default security group has inbound or outbound rules.
+    rationale: >
+      Resources launched without an explicit security group are placed in the default group.
+      Removing all its rules forces deliberate, least-privilege security groups.
+    remediation:
+      text: >
+        Create purpose-specific security groups for any resources using the default group, then
+        remove every inbound and outbound rule from the default security group.
+      cli: >
+        aws ec2 describe-security-groups --group-ids <DEFAULT_SG_ID>  # then revoke each rule with
+        revoke-security-group-ingress / revoke-security-group-egress
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "5.4", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: ISO27001_2022, control: "8.22"}
+
+  - id: CS-NET-005
+    title: Security group allows all traffic from the internet
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::SecurityGroup
+    severity: Critical
+    description: An inbound rule allows all protocols, or the full port range, from 0.0.0.0/0 or ::/0.
+    rationale: >
+      Every service listening on attached resources becomes reachable from the internet,
+      including services never intended to be exposed.
+    remediation:
+      text: >
+        Replace the rule with rules for only the specific ports and source ranges the workload
+        needs (for example TCP 443 from 0.0.0.0/0 for a public web server behind a load balancer).
+      cli: >
+        aws ec2 revoke-security-group-ingress --group-id <SG_ID>
+        --ip-permissions "IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]"
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+    mappings:
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+
+  - id: CS-NET-006
+    title: Security group exposes database ports to the internet
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::SecurityGroup
+    severity: High
+    description: >
+      An inbound rule allows 0.0.0.0/0 or ::/0 to reach a common database port
+      (1433, 1521, 3306, 5432, 6379, 9200, 27017).
+    rationale: >
+      Internet-reachable databases are targeted by automated attacks, ransomware and data theft;
+      databases should only be reachable from application tiers.
+    remediation:
+      text: >
+        Remove the rule and allow the database port only from the application's security group
+        (security group referencing) or private subnets.
+      cli: aws ec2 revoke-security-group-ingress --group-id <SG_ID> --protocol tcp --port <PORT> --cidr 0.0.0.0/0
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+    mappings:
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+      - {framework: ISO27001_2022, control: "8.22"}
+
+  # ── Phase 4 additions ──────────────────────────────────────────────────────
+  - id: CS-IAM-003
+    title: Root account used in the last 90 days
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::::Account
+    severity: High
+    description: The root user's password or access keys were used within the last 90 days (from the IAM credential report).
+    rationale: >
+      Daily use of the root user increases the chance that its unrestricted credentials are
+      phished, logged or misused. Only a small set of tasks genuinely require root.
+    remediation:
+      text: >
+        Create IAM Identity Center users or IAM roles with the permissions needed for daily
+        administration and stop using the root user. If root was used for a task that requires
+        it (see AWS "Tasks that require root user credentials"), record the reason and accept the risk.
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html#root-user-tasks
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.7", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.2"}
+
+  - id: CS-IAM-004
+    title: Password policy minimum length below 14
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::::Account
+    severity: Medium
+    description: The IAM account password policy is missing or requires fewer than 14 characters.
+    rationale: Short passwords are easier to guess and brute-force.
+    remediation:
+      text: In the IAM console open "Account settings" → "Password policy" and set the minimum length to 14 or more.
+      cli: aws iam update-account-password-policy --minimum-password-length 14 --password-reuse-prevention 24
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.8", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: ISO27001_2022, control: "5.17"}
+
+  - id: CS-IAM-005
+    title: Password policy does not prevent reuse
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::::Account
+    severity: Low
+    description: The password policy does not remember at least the last 24 passwords.
+    rationale: Reusing old passwords lets previously leaked credentials become valid again.
+    remediation:
+      text: In "Account settings" → "Password policy", enable "Prevent password reuse" and set it to 24.
+      cli: >
+        aws iam update-account-password-policy --minimum-password-length 14 --password-reuse-prevention 24
+        # note: this command replaces the whole policy; include your other settings
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.9", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: ISO27001_2022, control: "5.17"}
+
+  - id: CS-IAM-007
+    title: Credentials unused for 45 days or more
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::User
+    severity: Medium
+    description: An IAM user has an enabled password or active access key not used in 45 days (or never used and created over 45 days ago).
+    rationale: Forgotten credentials are unlikely to be monitored, and leaked ones can be abused unnoticed.
+    remediation:
+      text: >
+        Confirm with the owner whether the credential is still needed. Remove unused console
+        passwords and deactivate, then delete, unused access keys.
+      cli: aws iam update-access-key --user-name <USER> --access-key-id <KEY_ID> --status Inactive
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.12", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: ISO27001_2022, control: "5.18"}
+
+  - id: CS-IAM-008
+    title: IAM user has more than one active access key
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::User
+    severity: Low
+    description: Both access key slots of an IAM user are active.
+    rationale: Two active keys usually means a rotation was never completed, doubling the exposure.
+    remediation:
+      text: Identify which key is in use (last used date), update applications to that key and deactivate the other.
+      cli: aws iam update-access-key --user-name <USER> --access-key-id <UNUSED_KEY_ID> --status Inactive
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#rotating_access_keys_console
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.13", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: ISO27001_2022, control: "5.17"}
+
+  - id: CS-IAM-009
+    title: Access key older than 90 days
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::User
+    severity: Medium
+    description: An active access key was created or last rotated more than 90 days ago.
+    rationale: Long-lived keys accumulate exposure in scripts, laptops and logs. Rotation limits how long a leaked key stays useful.
+    remediation:
+      text: >
+        Create a new key, update every application using the old key, then deactivate and delete
+        the old key. Prefer IAM roles or IAM Identity Center short-term credentials instead of keys.
+      cli: aws iam create-access-key --user-name <USER>
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html#rotating_access_keys_console
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.14", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-01}
+      - {framework: ISO27001_2022, control: "5.17"}
+
+  - id: CS-IAM-010
+    title: IAM policies attached directly to a user
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::User
+    severity: Low
+    description: An IAM user has managed policies attached or inline policies, instead of receiving permissions through groups.
+    rationale: Per-user permissions are hard to review and tend to accumulate, which undermines least privilege.
+    remediation:
+      text: Create IAM groups per job function, attach policies to the groups, add the user, then detach the user's direct policies.
+      cli: aws iam detach-user-policy --user-name <USER> --policy-arn <POLICY_ARN>
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups_manage_attach-policy.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.15", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "5.15"}
+      - {framework: ISO27001_2022, control: "5.18"}
+
+  - id: CS-IAM-011
+    title: Customer managed policy grants full "*:*" administrative privileges
+    category: IAM
+    service: iam
+    scope: global
+    resource_type: AWS::IAM::Policy
+    severity: High
+    description: An attached customer managed policy has a statement allowing Action "*" on Resource "*".
+    rationale: Full administrative policies give every attached identity unrestricted control and violate least privilege.
+    remediation:
+      text: >
+        Replace the policy with one that grants only the actions and resources the identities need
+        (IAM Access Analyzer can generate a policy from CloudTrail activity). Detach it from users,
+        groups and roles that do not need administrator access.
+      cli: aws iam list-entities-for-policy --policy-arn <POLICY_ARN>
+    references:
+      - https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-analyzer-policy-generation.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "1.16", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.AA-05}
+      - {framework: ISO27001_2022, control: "8.2"}
+
+  - id: CS-S3-007
+    title: S3 bucket versioning not enabled
+    category: Storage
+    service: s3
+    scope: global
+    resource_type: AWS::S3::Bucket
+    severity: Low
+    description: Versioning is not enabled on the bucket.
+    rationale: Versioning allows recovery of overwritten or deleted objects, including after ransomware or accidental deletion.
+    remediation:
+      text: Open the bucket → "Properties" → "Bucket Versioning" → "Enable". Add a lifecycle rule to expire old versions to control cost.
+      cli: aws s3api put-bucket-versioning --bucket <BUCKET> --versioning-configuration Status=Enabled
+    references:
+      - https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html
+    mappings:
+      - {framework: NIST_CSF_2.0, control: PR.DS-11}
+      - {framework: ISO27001_2022, control: "8.13"}
+
+  - id: CS-RDS-001
+    title: RDS instance publicly accessible
+    category: Storage
+    service: rds
+    scope: regional
+    resource_type: AWS::RDS::DBInstance
+    severity: High
+    description: The RDS instance has PubliclyAccessible set to true, so it receives a public DNS address.
+    rationale: A publicly accessible database is one security group change away from internet exposure.
+    remediation:
+      text: Modify the instance and set "Public access" to "Not publicly accessible". Connect from inside the VPC or through a bastion/Session Manager.
+      cli: aws rds modify-db-instance --db-instance-identifier <DB_ID> --no-publicly-accessible --apply-immediately
+    references:
+      - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.3.3", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+      - {framework: ISO27001_2022, control: "8.3"}
+
+  - id: CS-RDS-002
+    title: RDS storage not encrypted
+    category: Storage
+    service: rds
+    scope: regional
+    resource_type: AWS::RDS::DBInstance
+    severity: Medium
+    description: The RDS instance's storage is not encrypted at rest.
+    rationale: Unencrypted storage, snapshots and backups expose data if they are copied or shared.
+    remediation:
+      text: >
+        Encryption cannot be enabled on an existing instance. Take a snapshot, copy it with
+        encryption enabled, restore a new instance from the encrypted copy and switch over.
+      cli: aws rds copy-db-snapshot --source-db-snapshot-identifier <SNAP> --target-db-snapshot-identifier <SNAP>-enc --kms-key-id alias/aws/rds
+    references:
+      - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "2.3.1", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: ISO27001_2022, control: "8.24"}
+
+  - id: CS-NET-003
+    title: Network ACL allows internet ingress to administration ports
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::NetworkAcl
+    severity: Medium
+    description: >
+      Evaluating rules in order, the first rule matching traffic from 0.0.0.0/0 or ::/0 to TCP 22
+      or 3389 is an ALLOW rule.
+    rationale: Network ACLs are a subnet-level defence layer; allowing SSH/RDP from anywhere removes that layer.
+    remediation:
+      text: >
+        Add a DENY rule with a lower rule number for TCP 22 and 3389 from 0.0.0.0/0 (and ::/0), or
+        replace the ALLOW rule with one restricted to trusted ranges.
+      cli: >
+        aws ec2 create-network-acl-entry --network-acl-id <NACL_ID> --ingress --rule-number 50
+        --protocol tcp --port-range From=22,To=22 --cidr-block 0.0.0.0/0 --rule-action deny
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "5.1", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.IR-01}
+      - {framework: ISO27001_2022, control: "8.20"}
+
+  - id: CS-NET-007
+    title: EC2 instance allows IMDSv1
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::Instance
+    severity: Medium
+    description: The instance metadata service accepts IMDSv1 requests (HttpTokens is not "required").
+    rationale: >
+      IMDSv1 can be abused through server-side request forgery (SSRF) to steal the instance role's
+      temporary credentials. IMDSv2's session tokens block this.
+    remediation:
+      text: Confirm applications use a recent AWS SDK, then require IMDSv2 on the instance.
+      cli: aws ec2 modify-instance-metadata-options --instance-id <INSTANCE_ID> --http-tokens required --http-endpoint enabled
+    references:
+      - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-existing-instances.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "5.6", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.PS-01}
+      - {framework: ISO27001_2022, control: "8.9"}
+
+  - id: CS-NET-008
+    title: VPC flow logs not enabled
+    category: Network
+    service: ec2
+    scope: regional
+    resource_type: AWS::EC2::VPC
+    severity: Medium
+    description: The VPC has no active flow log.
+    rationale: Without flow logs, network activity cannot be investigated after an incident or monitored for anomalies.
+    remediation:
+      text: Create a flow log for the VPC capturing at least REJECT traffic, delivered to CloudWatch Logs or S3.
+      cli: >
+        aws ec2 create-flow-logs --resource-type VPC --resource-ids <VPC_ID> --traffic-type REJECT
+        --log-destination-type s3 --log-destination arn:aws:s3:::<LOG_BUCKET>
+    references:
+      - https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "3.7", type: direct}
+      - {framework: NIST_CSF_2.0, control: DE.CM-01}
+      - {framework: NIST_CSF_2.0, control: PR.PS-04}
+      - {framework: ISO27001_2022, control: "8.15"}
+      - {framework: ISO27001_2022, control: "8.16"}
+
+  - id: CS-LOG-001
+    title: No active multi-region CloudTrail trail
+    category: Logging
+    service: cloudtrail
+    scope: global
+    resource_type: AWS::::Account
+    severity: High
+    description: >
+      No CloudTrail trail is both multi-region and currently logging. (CloudSentry does not yet
+      inspect event selectors, so it does not confirm that read and write management events are recorded.)
+    rationale: CloudTrail is the audit record of API activity. Without it, incidents cannot be investigated.
+    remediation:
+      text: >
+        Create a multi-region trail recording all management events to a dedicated S3 bucket, with
+        log file validation enabled. The first copy of management events is free of charge.
+      cli: >
+        aws cloudtrail create-trail --name org-trail --s3-bucket-name <LOG_BUCKET> --is-multi-region-trail
+        --enable-log-file-validation && aws cloudtrail start-logging --name org-trail
+    references:
+      - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-a-trail-using-the-console-first-time.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "3.1", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.PS-04}
+      - {framework: NIST_CSF_2.0, control: DE.CM-09}
+      - {framework: ISO27001_2022, control: "8.15"}
+
+  - id: CS-LOG-002
+    title: CloudTrail log file validation disabled
+    category: Logging
+    service: cloudtrail
+    scope: global
+    resource_type: AWS::CloudTrail::Trail
+    severity: Low
+    description: The trail does not create digest files for log file integrity validation.
+    rationale: Validation lets investigators prove that log files were not modified or deleted after delivery.
+    remediation:
+      text: Edit the trail and enable "Log file validation".
+      cli: aws cloudtrail update-trail --name <TRAIL> --enable-log-file-validation
+    references:
+      - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "3.2", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.PS-04}
+      - {framework: ISO27001_2022, control: "8.15"}
+
+  - id: CS-LOG-004
+    title: CloudTrail logs not encrypted with a KMS key
+    category: Logging
+    service: cloudtrail
+    scope: global
+    resource_type: AWS::CloudTrail::Trail
+    severity: Medium
+    description: The trail delivers log files encrypted only with S3-managed keys (SSE-S3), not a KMS key (SSE-KMS).
+    rationale: >
+      With SSE-KMS, reading the audit logs needs both S3 read access and permission to use the KMS key,
+      so a person who can read the log bucket cannot read or tamper-check the logs on that alone. KMS
+      also records every decryption of the logs in CloudTrail.
+    remediation:
+      text: >
+        Create (or choose) a customer managed KMS key whose key policy allows CloudTrail to encrypt
+        logs, then edit the trail, open "Log file SSE-KMS encryption" and select that key. Enable
+        automatic rotation on the key.
+      cli: aws cloudtrail update-trail --name <TRAIL> --kms-key-id <KMS_KEY_ARN>
+    references:
+      - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/encrypting-cloudtrail-log-files-with-aws-kms.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "3.5", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: NIST_CSF_2.0, control: PR.PS-04}
+      - {framework: ISO27001_2022, control: "8.24"}
+      - {framework: ISO27001_2022, control: "8.15"}
+
+  # ── Encryption (KMS) ───────────────────────────────────────────────────────
+  - id: CS-KMS-001
+    title: KMS key rotation not enabled
+    category: Encryption
+    service: kms
+    scope: regional
+    resource_type: AWS::KMS::Key
+    severity: Medium
+    description: A customer managed symmetric KMS key does not have automatic annual key rotation enabled.
+    rationale: >
+      Rotating key material limits how much data is protected by one version of a key and reduces the
+      impact if key material is ever exposed. AWS keeps old versions to decrypt existing data, so
+      enabling rotation does not break access to anything already encrypted.
+    remediation:
+      text: >
+        In the KMS console open "Customer managed keys", select the key, open the "Key rotation" tab
+        and select "Automatically rotate this KMS key every year". Rotation is not available for
+        asymmetric keys, HMAC keys or keys with imported key material; CloudSentry does not assess those.
+      cli: aws kms enable-key-rotation --key-id <KEY_ID> --region <REGION>
+    references:
+      - https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+    mappings:
+      - {framework: CIS_AWS_3.0.0, control: "3.6", type: direct}
+      - {framework: NIST_CSF_2.0, control: PR.DS-01}
+      - {framework: NIST_CSF_2.0, control: PR.PS-01}
+      - {framework: ISO27001_2022, control: "8.24"}
