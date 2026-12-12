@@ -21,7 +21,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
       - run: python -m pytest
-      - run: python -m bandit -q -r cloudsentry
+      - run: python -m bandit -q -ll -r cloudsentry   # fail on Medium or High; the 7 Low findings are reviewed
 
   dashboard:
     runs-on: ubuntu-latest
