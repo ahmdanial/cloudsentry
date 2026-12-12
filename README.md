@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cloudsentry.ahmdanial.online/branding/cloudsentry-logo-dark.svg" />
-    <img src="https://cloudsentry.ahmdanial.online/branding/cloudsentry-logo-light.svg" alt="CloudSentry" width="360" />
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/cloudsentry-logo-dark.svg" />
+    <img src=".github/readme/cloudsentry-logo-light.svg" alt="CloudSentry" width="360" />
   </picture>
 </p>
 
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cloudsentry.ahmdanial.online/docs/figures/dashboard-overview.png" alt="CloudSentry dashboard: posture score, findings by severity and framework coverage" width="900" />
+  <img src=".github/readme/dashboard-overview.png" alt="CloudSentry dashboard: posture score, findings by severity and framework coverage" width="900" />
 </p>
 
 > [!IMPORTANT]
